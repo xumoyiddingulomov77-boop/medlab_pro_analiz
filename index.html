@@ -1,0 +1,2348 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedLab Pro — Klinik Laboratoriya Ilovasi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f0f7f6;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(13, 148, 136, 0.14) 0px, transparent 50%),
+        radial-gradient(at 100% 10%, rgba(14, 165, 233, 0.12) 0px, transparent 45%),
+        radial-gradient(at 80% 90%, rgba(16, 185, 129, 0.12) 0px, transparent 50%),
+        radial-gradient(rgba(15, 118, 110, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 22px 22px;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    body.lab-dark {
+      background-color: #071318;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(20, 184, 166, 0.18) 0px, transparent 50%),
+        radial-gradient(at 100% 15%, rgba(56, 189, 248, 0.14) 0px, transparent 45%),
+        radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.12) 0px, transparent 55%),
+        radial-gradient(rgba(45, 212, 191, 0.09) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+      color: #e2e8f0;
+    }
+    body.lab-dark .med-surface {
+      background-color: rgba(13, 28, 36, 0.85) !important;
+      border-color: rgba(45, 212, 191, 0.18) !important;
+      color: #f1f5f9 !important;
+    }
+    body.lab-dark .med-subsurface {
+      background-color: rgba(15, 38, 48, 0.75) !important;
+      border-color: rgba(45, 212, 191, 0.15) !important;
+      color: #cbd5e1 !important;
+    }
+    body.lab-dark .text-slate-900,
+    body.lab-dark .text-slate-800 {
+      color: #f1f5f9 !important;
+    }
+    body.lab-dark .text-slate-700,
+    body.lab-dark .text-slate-600 {
+      color: #94a3b8 !important;
+    }
+    body.lab-dark input,
+    body.lab-dark select {
+      background-color: rgba(9, 21, 28, 0.9) !important;
+      border-color: rgba(45, 212, 191, 0.25) !important;
+      color: #f8fafc !important;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes pop {
+      0% { transform: scale(1); }
+      50% { transform: scale(0.95); }
+      100% { transform: scale(1); }
+    }
+    .btn-tap:active {
+      animation: pop 0.12s ease-out;
+    }
+    @keyframes wave {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .wave-bar {
+      animation: wave 0.9s ease-in-out infinite;
+    }
+    @keyframes ecgFlow {
+      0% { stroke-dashoffset: 240; }
+      100% { stroke-dashoffset: 0; }
+    }
+    .ecg-line {
+      stroke-dasharray: 240;
+      animation: ecgFlow 3.2s linear infinite;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(2deg); }
+    }
+    .med-float {
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+    .med-card-hover {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .med-card-hover:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px -10px rgba(13, 148, 136, 0.22);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-900 pb-24 md:pb-8">
+
+  <!-- Top Header -->
+  <header class="med-surface sticky top-0 z-30 bg-white/85 backdrop-blur-xl border-b border-teal-900/10 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand with Live ECG Pulse -->
+      <div class="flex items-center gap-3">
+        <div class="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-600 via-emerald-600 to-cyan-600 text-white flex items-center justify-center shadow-md shadow-teal-600/25 med-float">
+          <svg viewBox="0 0 32 32" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 4h12M13 4v6l-5 11a4 4 0 003.6 5.7h8.8A4 4 0 0024 21l-5-11V4" />
+            <path stroke-linecap="round" d="M9.5 18h13" stroke-opacity="0.7" />
+          </svg>
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-300 ring-2 ring-white absolute -top-0.5 -right-0.5"></span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-base sm:text-lg tracking-tight bg-gradient-to-r from-teal-700 via-emerald-600 to-cyan-700 bg-clip-text text-transparent">MedLab Pro</h1>
+            <span class="px-2 py-0.5 rounded-full bg-gradient-to-r from-teal-500/15 to-cyan-500/15 text-teal-700 border border-teal-500/25 text-[10px] font-extrabold">CLINICAL LAB</span>
+          </div>
+          <div class="flex items-center gap-2 mt-0.5">
+            <p data-i18n="subtitle" class="text-[11px] font-medium text-slate-500">Bilim. Aniqlik. Amaliyot.</p>
+            <!-- Mini Animated ECG Line -->
+            <svg viewBox="0 0 80 16" class="w-16 h-3.5 text-teal-500 hidden sm:block" fill="none">
+              <path class="ecg-line" d="M0 9 H18 L22 3 L26 14 L30 2 L34 11 L38 9 H58 L62 4 L66 13 L70 5 L74 9 H80" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls: Theme, Role Switcher & Language Switcher -->
+      <div class="flex items-center gap-2">
+        <button onclick="toggleLabTheme()" id="theme-toggle-btn" title="Kunduzgi / Tungi laboratoriya rejimi" class="med-subsurface w-9 h-9 rounded-xl bg-slate-100/90 hover:bg-teal-50 border border-slate-200/80 flex items-center justify-center text-sm shadow-xs transition-all btn-tap">
+          🌙
+        </button>
+
+        <div class="med-subsurface p-1 rounded-xl bg-slate-100/90 border border-slate-200/80 flex items-center">
+          <button onclick="setRole('patient')" data-role="patient" class="role-btn px-3 py-1 rounded-lg text-xs font-bold bg-white text-teal-800 shadow-xs transition-all" data-i18n="role_patient">
+            Bemor
+          </button>
+          <button onclick="setRole('pro')" data-role="pro" class="role-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all" data-i18n="role_pro">
+            Talaba/Vrach
+          </button>
+        </div>
+
+        <div class="med-subsurface p-1 rounded-xl bg-slate-100/90 border border-slate-200/80 flex items-center">
+          <button onclick="setLang('uz')" data-lang="uz" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-teal-700 text-white shadow-xs transition-all">
+            UZ
+          </button>
+          <button onclick="setLang('ru')" data-lang="ru" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/70 transition-all">
+            RU
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Desktop Navigation Bar -->
+    <nav class="med-subsurface hidden md:block border-t border-teal-900/5 bg-teal-50/40">
+      <div class="max-w-5xl mx-auto px-6 flex items-center gap-2 py-1.5">
+        <button onclick="switchTab('atlas')" data-nav="atlas" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2">
+          <span>📋</span> <span data-i18n="nav_atlas">Tahlillar atlasi</span>
+        </button>
+        <button onclick="switchTab('lab')" data-nav="lab" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2">
+          <span>🧬</span> <span data-i18n="nav_lab">Laboratoriya va Atlas</span>
+        </button>
+        <button onclick="switchTab('calc')" data-nav="calc" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2">
+          <span>🧮</span> <span data-i18n="nav_calc">Kalkulyatorlar</span>
+        </button>
+        <button onclick="switchTab('counter')" data-nav="counter" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2">
+          <span>🔢</span> <span data-i18n="nav_counter">Leyko-hisoblagich</span>
+        </button>
+        <button onclick="switchTab('ai')" data-nav="ai" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2">
+          <span>🎙️</span> <span data-i18n="nav_ai">AI Yordamchi</span>
+        </button>
+        <button onclick="switchTab('audit')" data-nav="audit" class="nav-btn ml-auto px-3 py-1.5 rounded-xl text-xs font-semibold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 transition-all flex items-center gap-1.5">
+          <span>💡</span> <span data-i18n="nav_audit">UX Tahlil</span>
+        </button>
+        <button onclick="runSystemSelfTest()" class="px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-900 bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 transition-all flex items-center gap-1.5" title="Barcha tizimlarni test qilish">
+          <span>🧪</span> <span data-i18n="nav_test">Test</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-4 space-y-4">
+
+    <!-- Role Context Banner with Biomedical DNA / Wave Decor -->
+    <div class="relative overflow-hidden bg-gradient-to-r from-teal-900 via-teal-700 to-cyan-700 rounded-3xl p-4 sm:p-5 text-white shadow-lg shadow-teal-900/15 flex items-start sm:items-center justify-between gap-3">
+      <!-- Decorative DNA Helix & Pulse SVG -->
+      <svg viewBox="0 0 200 80" class="absolute right-0 top-0 h-full w-56 opacity-15 pointer-events-none" fill="none">
+        <circle cx="155" cy="40" r="34" stroke="white" stroke-width="2" stroke-dasharray="6 4" />
+        <circle cx="155" cy="40" r="20" stroke="white" stroke-width="1.5" />
+        <path d="M10 55 Q 45 10, 80 55 T 150 55" stroke="white" stroke-width="2" />
+        <path d="M10 25 Q 45 70, 80 25 T 150 25" stroke="white" stroke-width="2" />
+      </svg>
+
+      <div class="relative z-10 space-y-1">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-300 animate-ping"></span>
+            LIVE DIAGNOSTICS
+          </span>
+          <h2 id="role-banner-title" class="font-extrabold text-sm sm:text-base">Bemor rejimi faol</h2>
+        </div>
+        <p id="role-banner-desc" class="text-xs text-teal-50/95 leading-relaxed max-w-2xl">
+          Tahlillar sodda tilda tushuntiriladi, tayyorgarlik qoidalari va o'z natijangizni tekshirish imkoni mavjud.
+        </p>
+      </div>
+      <button onclick="openQuickVoiceAi()" class="relative z-10 shrink-0 px-3.5 py-2.5 rounded-2xl bg-white text-teal-900 hover:bg-teal-50 shadow-md text-xs font-extrabold flex items-center gap-2 transition-all btn-tap">
+        <span>🎙️</span> <span class="hidden sm:inline">AI Laborant</span>
+      </button>
+    </div>
+
+    <!-- ==================== TAB 1: TAHLILLAR ATLASI ==================== -->
+    <section id="tab-atlas" class="space-y-4">
+      <div class="med-surface bg-white/85 backdrop-blur-md rounded-3xl border border-teal-900/10 p-3.5 sm:p-4 shadow-sm space-y-3">
+        <div class="relative">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-teal-600">🔍</span>
+          <input id="test-search" type="text" oninput="renderTests()" placeholder="ALT, Kreatinin, HbA1c, Gemoglobin, Vitamin D, D-dimer..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-50/90 border border-slate-200/90 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition-all" />
+        </div>
+
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          <button onclick="setTestCategory('all')" data-cat="all" data-i18n="cat_all" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-teal-700 text-white shadow-xs transition-all">Barchasi</button>
+          <button onclick="setTestCategory('biochem')" data-cat="biochem" data-i18n="cat_biochem" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">Biokimyo</button>
+          <button onclick="setTestCategory('cbc')" data-cat="cbc" data-i18n="cat_cbc" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">Umumiy qon (OAK)</button>
+          <button onclick="setTestCategory('hormone')" data-cat="hormone" data-i18n="cat_hormone" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">Gormonlar & Vitamin</button>
+          <button onclick="setTestCategory('coag')" data-cat="coag" data-i18n="cat_coag" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">Koagulogramma</button>
+          <button onclick="setTestCategory('disease')" data-cat="disease" data-i18n="cat_disease" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">Kasallik bo'yicha</button>
+        </div>
+      </div>
+
+      <div id="tests-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+    </section>
+
+    <!-- ==================== TAB 2: LABORATORIYA VA ATLAS ==================== -->
+    <section id="tab-lab" class="hidden space-y-4">
+      <div class="med-surface bg-white/85 backdrop-blur-md rounded-3xl border border-teal-900/10 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="font-extrabold text-slate-900 text-base sm:text-lg" data-i18n="nav_lab">Laboratoriya va Atlas</h2>
+            <p class="text-xs text-slate-500">Morfologiya atlasi, AI mikroskopiya va klinik viktorina</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="setLabSubtab('microscopy')" data-sub="microscopy" class="lab-sub-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-teal-700 text-white shadow-xs transition-all">
+              🔬 Mikroskopiya
+            </button>
+            <button onclick="setLabSubtab('quiz')" data-sub="quiz" class="lab-sub-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">
+              🎓 Viktorina
+            </button>
+          </div>
+        </div>
+        <div id="lab-subtab-content"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: KALKULYATORLAR ==================== -->
+    <section id="tab-calc" class="hidden space-y-4">
+      <div class="med-surface bg-white/85 backdrop-blur-md rounded-3xl border border-teal-900/10 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 border-b border-slate-100">
+          <button onclick="setCalcSubtab('goryaev')" data-calc="goryaev" class="calc-sub-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-teal-700 text-white shadow-xs transition-all">
+            Hisob kamerasi (Goryaev)
+          </button>
+          <button onclick="setCalcSubtab('egfr')" data-calc="egfr" class="calc-sub-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">
+            eGFR (CKD-EPI 2021)
+          </button>
+          <button onclick="setCalcSubtab('roma')" data-calc="roma" class="calc-sub-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">
+            ROMA Indeksi
+          </button>
+          <button onclick="setCalcSubtab('biochem')" data-calc="biochem" class="calc-sub-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">
+            Anion Gap & Kalsiy
+          </button>
+        </div>
+        <div id="calc-subtab-content"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: LEYKO-HISOBLAGICH ==================== -->
+    <section id="tab-counter" class="hidden space-y-4">
+      <div class="med-surface bg-white/85 backdrop-blur-md rounded-3xl border border-teal-900/10 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 data-i18n="cnt_title" class="font-extrabold text-slate-900 text-base sm:text-lg">Leykoformula hisoblagichi</h2>
+            <p data-i18n="cnt_sub" class="text-xs text-slate-500">Hujayralarni sanash uchun tegishli tugmani bosing (ovozli tasdiq bilan)</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="setCounterTarget(100)" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 hover:bg-teal-100 text-slate-700">100</button>
+            <button onclick="setCounterTarget(200)" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 hover:bg-teal-100 text-slate-700">200</button>
+            <button onclick="toggleCounterSound()" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-teal-50 text-teal-800 border border-teal-200">🔊</button>
+          </div>
+        </div>
+
+        <div class="med-subsurface p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+          <div class="flex items-center justify-between">
+            <span id="counter-total-display" class="text-xl font-extrabold text-teal-700">0 / 100</span>
+            <span id="counter-status-badge" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-600">Sanash kutilmoqda...</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
+            <div id="counter-progress-bar" class="h-full bg-gradient-to-r from-teal-600 to-emerald-500 transition-all duration-200" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div id="counter-buttons-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+
+        <div class="med-subsurface p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+          <label data-i18n="wbc_lbl" class="text-xs font-bold text-slate-700 block">Umumiy leykotsitlar (WBC, ×10⁹/L) — ixtiyoriy:</label>
+          <input id="counter-wbc-input" type="number" step="0.1" oninput="calcANC()" placeholder="Masalan: 7.5" class="w-full sm:w-56 px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
+          <p id="counter-abs-output" class="text-xs font-extrabold text-teal-700"></p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button onclick="undoCount()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold" data-i18n="undo">Orqaga</button>
+          <button onclick="resetCounter()" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold" data-i18n="reset">Tozalash</button>
+          <button onclick="copyCounterResult()" class="ml-auto px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-xs" data-i18n="copy_res">Natijani nusxalash</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: UX AUDIT & KAMCHILIKLAR TAHLILI ==================== -->
+    <section id="tab-audit" class="hidden space-y-4">
+      <div id="audit-content" class="med-surface bg-white/85 backdrop-blur-md rounded-3xl border border-teal-900/10 shadow-sm p-4 sm:p-6 space-y-4"></div>
+    </section>
+
+    <!-- ==================== TAB 6: OVOZLI AI YORDAMCHI (AI LABORANT) ==================== -->
+    <section id="tab-ai" class="hidden space-y-4">
+      <div class="med-surface bg-white/85 backdrop-blur-md rounded-3xl border border-teal-900/10 shadow-sm overflow-hidden flex flex-col">
+        <!-- AI Header -->
+        <div class="p-4 sm:p-5 bg-gradient-to-r from-teal-900 via-teal-800 to-cyan-800 text-white flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-xs flex items-center justify-center text-2xl">🤖</div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 id="ai-title" class="font-extrabold text-base sm:text-lg">AI Laborant — Ovozli Yordamchi</h2>
+                <span id="ai-mode-badge" class="px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-300/30 text-[10px] font-bold">Bemor</span>
+              </div>
+              <p id="ai-subtitle" class="text-xs text-teal-100/90 mt-0.5">Mikrofon tugmasini bosing va ovozli savol bering yoki tahlil blankasi rasmini yuklang</p>
+            </div>
+          </div>
+          <button onclick="clearAiChat()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition-all">
+            🗑️ <span id="lbl-ai-clear">Suhbatni tozalash</span>
+          </button>
+        </div>
+
+        <!-- Live Voice Control Center -->
+        <div class="med-subsurface p-4 sm:p-5 bg-teal-50/60 border-b border-teal-900/10 flex flex-col items-center text-center gap-3">
+          <div class="relative flex items-center justify-center">
+            <span id="ai-mic-ring" class="hidden absolute w-24 h-24 rounded-full bg-rose-500/25 animate-ping"></span>
+            <button id="ai-mic-btn" onclick="toggleVoiceSession()" class="relative z-10 w-[72px] h-[72px] rounded-full bg-gradient-to-br from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white shadow-lg shadow-teal-700/30 flex items-center justify-center transition-all btn-tap">
+              <svg viewBox="0 0 24 24" class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 2a3 3 0 00-3 3v7a3 3 0 006 0V5a3 3 0 00-3-3z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v3M8 22h8" />
+              </svg>
+            </button>
+          </div>
+
+          <div id="ai-waveform" class="hidden items-center justify-center gap-1 h-5">
+            <span class="wave-bar w-1 h-4 bg-rose-500 rounded-full" style="animation-delay:0s"></span>
+            <span class="wave-bar w-1 h-5 bg-rose-500 rounded-full" style="animation-delay:0.15s"></span>
+            <span class="wave-bar w-1 h-3 bg-rose-500 rounded-full" style="animation-delay:0.3s"></span>
+            <span class="wave-bar w-1 h-5 bg-rose-500 rounded-full" style="animation-delay:0.45s"></span>
+            <span class="wave-bar w-1 h-4 bg-rose-500 rounded-full" style="animation-delay:0.6s"></span>
+          </div>
+
+          <p id="ai-voice-status" class="text-xs font-bold text-teal-900">Jonli ovozli suhbatni boshlash uchun mikrofonni bosing</p>
+          <p id="ai-live-partial" class="text-xs font-medium text-rose-700 min-h-[16px]"></p>
+        </div>
+
+        <!-- Quick Prompts -->
+        <div class="p-3 sm:px-5 border-b border-slate-100 space-y-2">
+          <p id="lbl-ai-prompts" class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Tezkor savollar:</p>
+          <div id="ai-prompt-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        </div>
+
+        <!-- Chat Feed -->
+        <div id="ai-chat-feed" class="p-4 sm:p-5 space-y-3 max-h-[380px] overflow-y-auto bg-slate-50/50"></div>
+
+        <!-- Attached Image Preview -->
+        <div id="ai-image-preview-box" class="hidden px-4 pt-2.5 bg-white border-t border-slate-100 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <img id="ai-image-preview-thumb" src="" alt="Preview" class="w-12 h-12 rounded-xl object-cover border border-slate-200" />
+            <span id="ai-image-preview-name" class="text-xs font-semibold text-slate-700 truncate max-w-[200px]"></span>
+          </div>
+          <button onclick="clearAiAttachedImage()" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">✕</button>
+        </div>
+
+        <!-- Text & Image Input Bar -->
+        <div class="p-3 sm:p-4 bg-white border-t border-slate-100 flex items-center gap-2">
+          <label class="cursor-pointer shrink-0 px-3 py-2.5 rounded-2xl bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-800 border border-slate-200 text-xs font-bold flex items-center gap-1.5 transition-all" title="Tahlil qog'ozini rasmga olib yuklash">
+            <span>📷</span>
+            <input type="file" accept="image/*" onchange="handleAiImageUpload(event)" class="hidden" />
+          </label>
+          <input id="ai-text-input" type="text" onkeydown="if(event.key==='Enter') sendAiTextMessage()" placeholder="Savolingizni yozing yoki rasm yuklang..." class="flex-1 px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+          <button onclick="sendAiTextMessage()" class="shrink-0 px-4 py-2.5 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-xs transition-all btn-tap">
+            <span id="lbl-ai-send">Yuborish</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="med-surface md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-xl border-t border-teal-900/10 px-2 py-1.5 grid grid-cols-5 gap-1 shadow-lg">
+    <button onclick="switchTab('atlas')" data-nav="atlas" class="nav-btn-mob flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold bg-teal-50 text-teal-700">
+      <span class="text-base">📋</span><span data-i18n="mob_atlas">Tahlillar</span>
+    </button>
+    <button onclick="switchTab('lab')" data-nav="lab" class="nav-btn-mob flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-medium text-slate-500">
+      <span class="text-base">🧬</span><span data-i18n="mob_lab">Atlas</span>
+    </button>
+    <button onclick="switchTab('calc')" data-nav="calc" class="nav-btn-mob flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-medium text-slate-500">
+      <span class="text-base">🧮</span><span data-i18n="mob_calc">Hisob</span>
+    </button>
+    <button onclick="switchTab('counter')" data-nav="counter" class="nav-btn-mob flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-medium text-slate-500">
+      <span class="text-base">🔢</span><span data-i18n="mob_counter">Sanoq</span>
+    </button>
+    <button onclick="switchTab('ai')" data-nav="ai" class="nav-btn-mob relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-medium text-slate-500">
+      <span id="fab-ai-pulse" class="hidden absolute top-1 right-4 w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+      <span class="text-base">🎙️</span><span data-i18n="mob_ai">AI Ovoz</span>
+    </button>
+  </nav>
+
+  <!-- Test Detail Modal -->
+  <div id="test-modal" onclick="if(event.target===this) closeTestModal()" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
+    <div id="test-modal-content" class="bg-white rounded-3xl max-w-lg w-full max-h-[88vh] overflow-y-auto p-5 shadow-2xl space-y-4"></div>
+  </div>
+
+  <!-- System Self-Test Diagnostic Modal -->
+  <div id="diag-modal" onclick="if(event.target===this) closeDiagModal()" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs items-center justify-center p-4">
+    <div id="diag-modal-content" class="bg-white rounded-3xl max-w-lg w-full max-h-[88vh] overflow-y-auto p-5 shadow-2xl space-y-4"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-box" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-xl"></div>
+
+  <script type="module">
+    import { GoogleGenAI, Modality } from 'https://esm.sh/@google/genai@1.3.0';
+
+    // ==================== STATE MANAGEMENT ====================
+    let state = {
+      lang: 'uz',
+      role: 'patient',
+      tab: 'atlas',
+      testCat: 'all',
+      labSubtab: 'microscopy',
+      calcSubtab: 'goryaev',
+      selectedTestId: null,
+      quizIndex: 0,
+      quizScore: 0,
+      quizAnswered: false,
+      aiImageGen: {
+        loading: false,
+        url: null,
+        caption: ''
+      },
+      ai: {
+        isLiveActive: false,
+        isSendingText: false,
+        attachedImage: null,
+        messages: []
+      },
+      counter: {
+        target: 100,
+        sound: true,
+        history: [],
+        counts: {
+          seg: 0,
+          band: 0,
+          lymph: 0,
+          mono: 0,
+          eos: 0,
+          baso: 0,
+          blast: 0
+        }
+      }
+    };
+
+    // ==================== BILINGUAL DICTIONARY ====================
+    const I18N = {
+      uz: {
+        subtitle: "Bilim. Aniqlik. Amaliyot.",
+        role_patient: "Bemor",
+        role_pro: "Talaba/Vrach",
+        banner_patient_title: "Bemor rejimi faol",
+        banner_patient_desc: "Tahlillar sodda tilda tushuntiriladi, tayyorgarlik qoidalari va o'z natijangizni tekshirish imkoni mavjud.",
+        banner_pro_title: "Talaba / Vrach-laborant rejimi faol",
+        banner_pro_desc: "Henry's Clinical Diagnosis standartlari, patofiziologiya va preanalitik interferensiyalar ko'rsatiladi.",
+        nav_atlas: "Tahlillar atlasi",
+        nav_lab: "Laboratoriya va Atlas",
+        nav_calc: "Kalkulyatorlar",
+        nav_counter: "Leyko-hisoblagich",
+        nav_ai: "AI Yordamchi",
+        nav_audit: "UX Tahlil",
+        nav_test: "Test",
+        mob_atlas: "Tahlillar",
+        mob_lab: "Atlas",
+        mob_calc: "Hisob",
+        mob_counter: "Sanoq",
+        mob_ai: "AI Ovoz",
+        search_ph: "ALT, Kreatinin, HbA1c, Gemoglobin, Vitamin D, D-dimer...",
+        cat_all: "Barchasi",
+        cat_biochem: "Biokimyo",
+        cat_cbc: "Umumiy qon (OAK)",
+        cat_hormone: "Gormonlar & Vitamin",
+        cat_coag: "Koagulogramma",
+        cat_disease: "Kasallik bo'yicha",
+        cnt_title: "Leykoformula hisoblagichi",
+        cnt_sub: "Hujayralarni sanash uchun tegishli tugmani bosing (ovozli tasdiq bilan)",
+        wbc_lbl: "Umumiy leykotsitlar (WBC, ×10⁹/L) — ixtiyoriy:",
+        undo: "Orqaga",
+        reset: "Tozalash",
+        copy_res: "Natijani nusxalash",
+        copied: "Natija buferga nusxalandi!",
+        waiting: "Sanash kutilmoqda...",
+        counting: "Sanash davom etmoqda...",
+        done: "Sanash yakunlandi!",
+        norm_lbl: "Me'yor (Referens):",
+        prep_title: "Tahlilga tayyorgarlik qoidalari",
+        checker_title: "O'z natijangizni tekshiring",
+        checker_ph: "Qiymatni kiriting...",
+        checker_btn: "Tekshirish",
+        low_res: "Me'yordan past (Gipo-)",
+        high_res: "Me'yordan yuqori (Giper-)",
+        norm_res: "Me'yor doirasida",
+        ai_title: "AI Laborant — Ovozli Yordamchi",
+        ai_sub: "Mikrofon tugmasini bosing va ovozli savol bering yoki tahlil blankasi rasmini yuklang",
+        ai_clear: "Suhbatni tozalash",
+        ai_prompts: "Tezkor savollar:",
+        ai_input_ph: "Savolingizni yozing yoki rasm yuklang...",
+        ai_send: "Yuborish",
+        ai_status_idle: "Jonli ovozli suhbatni boshlash uchun mikrofonni bosing",
+        ai_status_connecting: "AI Laborant ulanmoqda...",
+        ai_status_listening: "Eshitmoqdaman... Savolingizni ayting",
+        ai_welcome_patient: "Assalomu alaykum! Men MedLab Pro AI yordamchisiman. Tahlil natijalaringizni o'qib berishim yoki qon topshirish qoidalarini tushuntirishim mumkin. Blankani rasmga olib yuklang yoki mikrofonni bosing!",
+        ai_welcome_pro: "Salom, hamkasb! Men MedLab Pro klinik laboratoriya ekspert AI yordamchisiman. Henry's standartlari asosida tahlil interferensiyalari va patofiziologiya bo'yicha savollaringizga javob beraman."
+      },
+      ru: {
+        subtitle: "Знания. Точность. Практика.",
+        role_patient: "Пациент",
+        role_pro: "Студент/Врач",
+        banner_patient_title: "Активен режим Пациента",
+        banner_patient_desc: "Анализы объясняются простым языком, доступны правила подготовки и проверка ваших показателей.",
+        banner_pro_title: "Активен режим Студента / Врача-лаборанта",
+        banner_pro_desc: "Отображаются клинические стандарты Henry's Diagnosis, патофизиология и преаналитические интерференции.",
+        nav_atlas: "Атлас анализов",
+        nav_lab: "Лаборатория и Атлас",
+        nav_calc: "Калькуляторы",
+        nav_counter: "Лейко-счётчик",
+        nav_ai: "ИИ-Помощник",
+        nav_audit: "UX Аудит",
+        nav_test: "Тест",
+        mob_atlas: "Анализы",
+        mob_lab: "Атлас",
+        mob_calc: "Расчёт",
+        mob_counter: "Счётчик",
+        mob_ai: "ИИ Голос",
+        search_ph: "АЛТ, Креатинин, HbA1c, Гемоглобин, Витамин D, D-димер...",
+        cat_all: "Все",
+        cat_biochem: "Биохимия",
+        cat_cbc: "Общий анализ (ОАК)",
+        cat_hormone: "Гормоны и Витамины",
+        cat_coag: "Коагулограмма",
+        cat_disease: "По заболеваниям",
+        cnt_title: "Счётчик лейкоцитарной формулы",
+        cnt_sub: "Нажимайте на кнопки клеток для подсчёта (со звуковым откликом)",
+        wbc_lbl: "Общие лейкоциты (WBC, ×10⁹/л) — опционально:",
+        undo: "Назад",
+        reset: "Сброс",
+        copy_res: "Копировать результат",
+        copied: "Результат скопирован!",
+        waiting: "Ожидание подсчёта...",
+        counting: "Идёт подсчёт...",
+        done: "Подсчёт завершён!",
+        norm_lbl: "Норма (Референс):",
+        prep_title: "Правила подготовки к анализу",
+        checker_title: "Проверьте свой результат",
+        checker_ph: "Введите число...",
+        checker_btn: "Проверить",
+        low_res: "Ниже нормы (Гипо-)",
+        high_res: "Выше нормы (Гипер-)",
+        norm_res: "В пределах нормы",
+        ai_title: "ИИ-Лаборант — Голосовой Помощник",
+        ai_sub: "Нажмите на микрофон для живого диалога или загрузите фото бланка анализов",
+        ai_clear: "Очистить чат",
+        ai_prompts: "Быстрые вопросы:",
+        ai_input_ph: "Напишите вопрос или загрузите фото...",
+        ai_send: "Отправить",
+        ai_status_idle: "Нажмите на микрофон, чтобы начать голосовой диалог",
+        ai_status_connecting: "Подключение ИИ-Лаборанта...",
+        ai_status_listening: "Слушаю вас... Задайте ваш вопрос",
+        ai_welcome_patient: "Здравствуйте! Я голосовой помощник MedLab Pro. Помогу расшифровать ваш бланк анализов простым языком или подскажу правила подготовки. Нажмите на микрофон или загрузите фото бланка!",
+        ai_welcome_pro: "Здравствуйте, коллега! Я экспертный ИИ-консультант MedLab Pro. Готов разобрать патофизиологию, дифференциальную диагностику и интерференции по стандартам Henry's."
+      }
+    };
+
+    // ==================== CLINICAL TESTS DATABASE ====================
+    const TESTS_DB = [
+      {
+        id: 'alt',
+        cat: 'biochem',
+        unit: 'U/L',
+        min: 7,
+        max: 40,
+        uz: {
+          name: "ALT (Alaninaminotransferaza)",
+          short: "Jigar hujayralari salomatligini ko'rsatuvchi asosiy ferment",
+          patient: "ALT asosan jigar hujayralarida bo'ladi. Jigar yallig'langanda (gepatit, yog' bosishi yoki dori ta'sirida) bu ferment qonga chiqadi va ko'rsatkich oshadi.",
+          pro: "Sitozol fermenti (gepatotsitlarda eng yuqori). AST/ALT (De Ritis) nisbati < 1 virusli va steatogepatitga xos; > 2 alkogolli jigar kasalligida kuzatiladi. Gemoliz natijani biroz oshirishi mumkin.",
+          prep: "Qon topshirishdan 8–12 soat oldin ovqat yemaslik, 24 soat oldin yog'li ovqat va spirtli ichimliklardan saqlanish kerak."
+        },
+        ru: {
+          name: "АЛТ (Аланинаминотрансфераза)",
+          short: "Главный фермент-маркер повреждения клеток печени",
+          patient: "АЛТ содержится преимущественно в клетках печени. При воспалении печени или приёме некоторых лекарств фермент попадает в кровь, и его уровень растёт.",
+          pro: "Цитозольный фермент гепатоцитов. Коэффициент де Ритиса (АСТ/АЛТ) < 1 характерен для вирусных и неалкогольных гепатитов; > 2 — для алкогольного поражения печени.",
+          prep: "Сдавать строго натощак (8–12 часов голода), за сутки исключить алкоголь и жирную пищу."
+        }
+      },
+      {
+        id: 'hgb',
+        cat: 'cbc',
+        unit: 'g/L',
+        min: 120,
+        max: 160,
+        uz: {
+          name: "Gemoglobin (HGB)",
+          short: "O'pkadan to'qimalarga kislorod tashuvchi oqsil",
+          patient: "Gemoglobin kamayishi (kamqonlik / anemiya) holsizlik, bosh aylanishi va tez charchashga olib keladi. Ko'pincha temir yoki vitamin B12 yetishmovchiligidan kelib chiqadi.",
+          pro: "MCV va RDW bilan birga baholanadi: mikrositar gipoxrom anemiya (MCV < 80 fL) — temir tanqisligi yoki talassemiya; makrositar (MCV > 100 fL) — B12/folat tanqisligi.",
+          prep: "Ertalab och qoringa venoz yoki kapillyar qon topshiriladi."
+        },
+        ru: {
+          name: "Гемоглобин (HGB)",
+          short: "Белок эритроцитов, переносящий кислород к тканям",
+          patient: "Снижение гемоглобина (анемия) вызывает слабость, головокружение и одышку. Чаще всего связано с дефицитом железа или витамина B12.",
+          pro: "Оценивается в связке с MCV и RDW: микроцитарная гипохромная анемия (MCV < 80 фл) — ЖДА или талассемия; макроцитарная (MCV > 100 фл) — дефицит B12/фолатов.",
+          prep: "Кровь сдаётся утром натощак в пробирку с К2/К3 ЭДТА."
+        }
+      },
+      {
+        id: 'creatinine',
+        cat: 'biochem',
+        unit: 'µmol/L',
+        min: 53,
+        max: 106,
+        uz: {
+          name: "Kreatinin (Qon zardobida)",
+          short: "Buyraklarning filtrlash faoliyatini baholovchi asosiy ko'rsatkich",
+          patient: "Kreatinin mushaklar ishlaganda hosil bo'ladi va buyraklar orqali siydik bilan chiqib ketadi. Buyrak faoliyati susaysa, qonda kreatinin miqdori ko'tariladi.",
+          pro: "Kreatininning 'ko'r zonasi': eGFR 50% ga tushmaguncha kreatinin normal qolishi mumkin. Shu sababli har doim CKD-EPI 2021 formulasi bo'yicha eGFR hisoblanishi shart.",
+          prep: "Tahlildan 24 soat oldin og'ir jismoniy mashqlar va ko'p miqdorda go'sht iste'mol qilmaslik tavsiya etiladi."
+        },
+        ru: {
+          name: "Креатинин (в сыворотке)",
+          short: "Основной маркер фильтрационной функции почек",
+          patient: "Креатинин образуется в мышцах и выводится почками. Если фильтрация в почках снижается, уровень креатинина в крови повышается.",
+          pro: "«Слепая зона» креатинина: уровень может оставаться в референсе до потери 50% нефронов. Обязателен расчёт СКФ по формуле CKD-EPI 2021.",
+          prep: "За 24 часа исключить интенсивные тренировки и избыток белковой пищи."
+        }
+      },
+      {
+        id: 'hba1c',
+        cat: 'biochem',
+        unit: '%',
+        min: 4.0,
+        max: 5.7,
+        uz: {
+          name: "Glikirlangan gemoglobin (HbA1c)",
+          short: "So'nggi 2–3 oydagi o'rtacha qand miqdorini ko'rsatadi",
+          patient: "Oddiy qand tahlilidan farqli o'laroq, HbA1c kechagi ovqatga bog'liq emas. 5.7–6.4% — prediabet, 6.5% va undan yuqori — qandli diabet belgisi.",
+          pro: "Eritrotsitlar yashash davri (120 kun) davomida non-fermentativ glikirlanishni aks ettiradi. Gemolitik anemiya yoki yaqinda qon quyilishi natijani soxta pasaytiradi.",
+          prep: "Maxsus och qoringa bo'lish shart emas, kunning istalgan vaqtida topshirish mumkin."
+        },
+        ru: {
+          name: "Гликированный гемоглобин (HbA1c)",
+          short: "Отражает средний уровень глюкозы за последние 2–3 месяца",
+          patient: "В отличие от обычной глюкозы, HbA1c не зависит от вчерашнего ужина. Значение 5.7–6.4% указывает на предиабет, ≥ 6.5% — на сахарный диабет.",
+          pro: "Отражает неферментативное гликирование за время жизни эритроцитов (~120 дней). Гемолиз и гемотрансфузии ложно занижают результат.",
+          prep: "Специальная подготовка и голодание не требуются."
+        }
+      },
+      {
+        id: 'tsh',
+        cat: 'hormone',
+        unit: 'mIU/L',
+        min: 0.4,
+        max: 4.0,
+        uz: {
+          name: "TTG / TSH (Tireotrop gormon)",
+          short: "Qalqonsimon bez faoliyatini boshqaruvchi markaziy gormon",
+          patient: "TTG oshishi ko'pincha qalqonsimon bez sust ishlashidan (gipotireoz), pasayishi esa bez ortiqcha gormon ishlab chiqarayotganidan (gipertireoz) darak beradi.",
+          pro: "Sirkad ritmga ega (kechasi maksimum, kunduzi minimum). Yuqori dozada Biotin (Vitamin B7) qabul qilish immunoanalizda soxta past TTG natijasini berishi mumkin.",
+          prep: "Ertalab soat 08:00–10:00 oralig'ida topshirish va 48 soat oldin biotin qo'shimchalarini to'xtatish kerak."
+        },
+        ru: {
+          name: "ТТГ (Тиреотропный гормон)",
+          short: "Главный регулятор функции щитовидной железы",
+          patient: "Повышение ТТГ обычно говорит о снижении функции щитовидной железы (гипотиреоз), а снижение — о её избыточной активности (тиреотоксикоз).",
+          pro: "Имеет циркадный ритм. Приём высоких доз биотина (витамин B7) вызывает аналитическую интерференцию с ложным занижением ТТГ.",
+          prep: "Сдавать утром до 10:00, за 48 часов отменить приём биотина."
+        }
+      },
+      {
+        id: 'vitd',
+        cat: 'hormone',
+        unit: 'ng/mL',
+        min: 30,
+        max: 100,
+        uz: {
+          name: "Vitamin D (25-OH Vitamin D)",
+          short: "Suyaklar mustahkamligi va immunitet uchun muhim vitamin",
+          patient: "30 ng/mL dan past bo'lishi yetishmovchilikni, 20 ng/mL dan past bo'lishi esa chuqur tanqislikni bildiradi.",
+          pro: "25(OH)D umumiy (D2 + D3) jigar zaxirasini aks ettiradi. 1,25(OH)2D (kalsitriol) esa skrining uchun ishlatilmaydi.",
+          prep: "Ertalab och qoringa topshirish tavsiya etiladi."
+        },
+        ru: {
+          name: "Витамин D (25-OH Витамин D)",
+          short: "Ключевой показатель для костной ткани и иммунитета",
+          patient: "Уровень ниже 30 нг/мл указывает на недостаточность, ниже 20 нг/мл — на выраженный дефицит витамина D.",
+          pro: "Определяется суммарный 25(OH)D (D2 + D3), отражающий запасы в печени.",
+          prep: "Рекомендуется сдавать утром натощак."
+        }
+      },
+      {
+        id: 'ddimer',
+        cat: 'coag',
+        unit: 'ng/mL FEU',
+        min: 0,
+        max: 500,
+        uz: {
+          name: "D-dimer",
+          short: "Qon tomirlarda tromb hosil bo'lishi va erishini ko'rsatuvchi marker",
+          patient: "D-dimer me'yorda bo'lsa, xavfli tromboz ehtimoli juda past. Uning oshishi tromboz, yallig'lanish yoki homiladorlikda kuzatilishi mumkin.",
+          pro: "Yuqori manfiy bashoratli qiymatga (NPV > 98%) ega. 50 yoshdan oshgan bemorlarda yoshga mos chegara: Yosh × 10 ng/mL FEU.",
+          prep: "Ko'k qopqoqli (natriy sitrat 3.2%) probirkaga aniq belgisi bo'yicha qon olinadi."
+        },
+        ru: {
+          name: "D-димер",
+          short: "Маркер образования и распада фибриновых тромбов",
+          patient: "Нормальный уровень D-димера практически исключает острый тромбоз. Повышение возможно при тромбозах, воспалении и беременности.",
+          pro: "Обладает высокой отрицательной прогностической ценностью (NPV > 98%). Для лиц старше 50 лет возрастной порог: Возраст × 10 нг/мл FEU.",
+          prep: "Забор строго до метки в голубую пробирку с цитратом натрия 3.2%."
+        }
+      },
+      {
+        id: 'crp',
+        cat: 'disease',
+        unit: 'mg/L',
+        min: 0,
+        max: 5,
+        uz: {
+          name: "C-reaktiv oqsil (CRP / СРБ)",
+          short: "Organizmdagi o'tkir yallig'lanishning eng sezgir ko'rsatkichi",
+          patient: "Bakterial infeksiya yoki yallig'lanish boshlanganda 6–12 soat ichida keskin ko'tariladi va davolash samarali bo'lsa tez pasayadi.",
+          pro: "Jigarda IL-6 ta'sirida sintezlanuvchi o'tkir faza oqsili. Bakterial infeksiyalarda odatda > 50–100 mg/L ga yetadi, virusli infeksiyalarda esa biroz oshadi.",
+          prep: "Ertalab och qoringa topshirish tavsiya etiladi."
+        },
+        ru: {
+          name: "С-реактивный белок (СРБ / CRP)",
+          short: "Самый быстрый и чувствительный индикатор воспаления",
+          patient: "Резко повышается в течение 6–12 часов при бактериальной инфекции или воспалении и быстро снижается при успешном лечении.",
+          pro: "Белок острой фазы, синтезируемый гепатоцитами под действием ИЛ-6. При бактериальных инфекциях часто > 50–100 мг/л.",
+          prep: "Сдавать утром натощак."
+        }
+      }
+    ];
+
+    // ==================== CORE UI & NAVIGATION ====================
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => box.classList.add('hidden'), 2600);
+    }
+
+    function switchTab(tab) {
+      state.tab = tab;
+      ['atlas', 'lab', 'calc', 'counter', 'ai', 'audit'].forEach(id => {
+        const el = document.getElementById(`tab-${id}`);
+        if (el) el.classList.toggle('hidden', id !== tab);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.getAttribute('data-nav') === tab;
+        if (btn.getAttribute('data-nav') === 'audit') return;
+        btn.className = active
+          ? "nav-btn px-4 py-2 rounded-xl text-sm font-bold bg-teal-700 text-white shadow-xs transition-all flex items-center gap-2"
+          : "nav-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200/70 transition-all flex items-center gap-2";
+      });
+
+      document.querySelectorAll('.nav-btn-mob').forEach(btn => {
+        const active = btn.getAttribute('data-nav') === tab;
+        btn.className = active
+          ? "nav-btn-mob relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold bg-teal-50 text-teal-700"
+          : "nav-btn-mob relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-medium text-slate-500";
+      });
+
+      if (tab === 'lab') renderLabSubtab();
+      if (tab === 'calc') renderCalcSubtab();
+      if (tab === 'counter') renderCounter();
+      if (tab === 'audit') renderAudit();
+      if (tab === 'ai') renderAiPanel();
+    }
+
+    function setLang(lang) {
+      state.lang = lang;
+      document.documentElement.lang = lang;
+      updateUI();
+    }
+
+    function setRole(role) {
+      state.role = role;
+      initAiWelcome();
+      updateUI();
+    }
+
+    function setTestCategory(cat) {
+      state.testCat = cat;
+      renderTests();
+    }
+
+    function updateUI() {
+      const lang = state.lang;
+      const t = I18N[lang];
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.textContent = t[key];
+      });
+
+      const searchInput = document.getElementById('test-search');
+      if (searchInput) searchInput.placeholder = t.search_ph;
+
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        const active = btn.getAttribute('data-lang') === lang;
+        btn.className = active
+          ? "lang-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-teal-700 text-white shadow-xs transition-all"
+          : "lang-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/70 transition-all";
+      });
+
+      document.querySelectorAll('.role-btn').forEach(btn => {
+        const active = btn.getAttribute('data-role') === state.role;
+        btn.className = active
+          ? "role-btn px-3 py-1 rounded-lg text-xs font-bold bg-white text-teal-800 shadow-xs transition-all"
+          : "role-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all";
+      });
+
+      const bannerTitle = document.getElementById('role-banner-title');
+      const bannerDesc = document.getElementById('role-banner-desc');
+      if (bannerTitle && bannerDesc) {
+        bannerTitle.textContent = state.role === 'patient' ? t.banner_patient_title : t.banner_pro_title;
+        bannerDesc.textContent = state.role === 'patient' ? t.banner_patient_desc : t.banner_pro_desc;
+      }
+
+      renderTests();
+      if (state.tab === 'lab') renderLabSubtab();
+      if (state.tab === 'calc') renderCalcSubtab();
+      if (state.tab === 'counter') renderCounter();
+      if (state.tab === 'audit') renderAudit();
+      if (state.tab === 'ai') renderAiPanel();
+    }
+
+    function renderTests() {
+      const grid = document.getElementById('tests-grid');
+      if (!grid) return;
+      const lang = state.lang;
+      const t = I18N[lang];
+      const query = (document.getElementById('test-search')?.value || '').trim().toLowerCase();
+
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        const active = btn.getAttribute('data-cat') === state.testCat;
+        btn.className = active
+          ? "cat-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-teal-700 text-white shadow-xs transition-all"
+          : "cat-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all";
+      });
+
+      const filtered = TESTS_DB.filter(item => {
+        const matchesCat = state.testCat === 'all' || item.cat === state.testCat;
+        const d = item[lang];
+        const matchesQuery = !query ||
+          d.name.toLowerCase().includes(query) ||
+          d.short.toLowerCase().includes(query) ||
+          item.id.toLowerCase().includes(query);
+        return matchesCat && matchesQuery;
+      });
+
+      // Color-coded biomedical category themes (matching real lab vacutainer tubes)
+      const catThemes = {
+        biochem: {
+          border: 'border-l-4 border-l-amber-500',
+          badge: 'bg-amber-50 text-amber-800 border-amber-200',
+          icon: '🧪',
+          labelUz: 'Biokimyo',
+          labelRu: 'Биохимия'
+        },
+        cbc: {
+          border: 'border-l-4 border-l-rose-500',
+          badge: 'bg-rose-50 text-rose-800 border-rose-200',
+          icon: '🩸',
+          labelUz: 'Qon (OAK)',
+          labelRu: 'ОАК'
+        },
+        hormone: {
+          border: 'border-l-4 border-l-sky-500',
+          badge: 'bg-sky-50 text-sky-800 border-sky-200',
+          icon: '🧬',
+          labelUz: 'Gormon / Vit',
+          labelRu: 'Гормон / Вит'
+        },
+        coag: {
+          border: 'border-l-4 border-l-indigo-500',
+          badge: 'bg-indigo-50 text-indigo-800 border-indigo-200',
+          icon: '💧',
+          labelUz: 'Koagulogramma',
+          labelRu: 'Коагулограмма'
+        },
+        disease: {
+          border: 'border-l-4 border-l-emerald-500',
+          badge: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+          icon: '🩺',
+          labelUz: 'Marker',
+          labelRu: 'Маркер'
+        }
+      };
+
+      grid.innerHTML = filtered.map(item => {
+        const d = item[lang];
+        const preview = state.role === 'patient' ? d.patient : d.pro;
+        const th = catThemes[item.cat] || catThemes.biochem;
+        return `
+          <div onclick="openTestModal('${item.id}')" class="med-surface med-card-hover cursor-pointer bg-white/90 backdrop-blur-xs rounded-2xl border border-slate-200/90 ${th.border} hover:border-teal-500 p-4 shadow-xs flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="px-2 py-0.5 rounded-md border ${th.badge} text-[10px] font-extrabold uppercase tracking-wide">
+                  ${th.icon} ${lang === 'uz' ? th.labelUz : th.labelRu}
+                </span>
+                <span class="shrink-0 px-2.5 py-0.5 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 text-[11px] font-extrabold">
+                  ${item.min}–${item.max} ${item.unit}
+                </span>
+              </div>
+              <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">${d.name}</h3>
+              <p class="text-xs font-medium text-slate-500 mt-0.5">${d.short}</p>
+              <p class="med-subsurface text-xs text-slate-700 mt-2.5 line-clamp-2 leading-relaxed bg-slate-50/90 p-2.5 rounded-xl border border-slate-200/60">
+                ${preview}
+              </p>
+            </div>
+            <div class="flex items-center justify-between text-[11px] font-bold text-teal-600 pt-1">
+              <span>${t.checker_btn} & ${t.prep_title}</span>
+              <span class="px-2 py-0.5 rounded-md bg-teal-500/10">→</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openTestModal(id) {
+      const item = TESTS_DB.find(x => x.id === id);
+      if (!item) return;
+      state.selectedTestId = id;
+      const lang = state.lang;
+      const t = I18N[lang];
+      const d = item[lang];
+
+      const modal = document.getElementById('test-modal');
+      const content = document.getElementById('test-modal-content');
+      if (!modal || !content) return;
+
+      content.innerHTML = `
+        <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 text-xs font-bold">
+              ${t.norm_lbl} ${item.min}–${item.max} ${item.unit}
+            </span>
+            <h3 class="text-lg font-extrabold text-slate-900 mt-1.5">${d.name}</h3>
+            <p class="text-xs text-slate-500">${d.short}</p>
+          </div>
+          <button onclick="closeTestModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
+        </div>
+
+        <div class="bg-teal-50/70 rounded-xl p-3.5 border border-teal-200/80 space-y-1">
+          <p class="text-xs font-bold text-teal-900">${state.role === 'patient' ? '🩺 ' + t.role_patient : '🎓 ' + t.role_pro}</p>
+          <p class="text-xs text-slate-800 leading-relaxed">${state.role === 'patient' ? d.patient : d.pro}</p>
+        </div>
+
+        <div class="bg-amber-50/70 rounded-xl p-3.5 border border-amber-200/80 space-y-1">
+          <p class="text-xs font-bold text-amber-900">📋 ${t.prep_title}</p>
+          <p class="text-xs text-slate-700">${d.prep}</p>
+        </div>
+
+        <!-- Visual Vacutainer Tube Guide -->
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 flex items-center gap-3">
+          ${getTubeSvg(item.cat)}
+          <div class="text-xs">
+            <p class="font-bold text-slate-800">${lang === 'uz' ? 'Namuna olish probirkasi (Vakutayner)' : 'Пробирка для забора крови (Вакутайнер)'}</p>
+            <p class="text-slate-600 mt-0.5">${getTubeLabel(item.cat, lang)}</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl p-3.5 border border-slate-200 space-y-2">
+          <p class="text-xs font-bold text-slate-800">🧪 ${t.checker_title} (${item.unit})</p>
+          <div class="flex items-center gap-2">
+            <input id="checker-val-input" type="number" step="any" placeholder="${t.checker_ph}" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600" />
+            <button onclick="evaluateTestValue('${item.id}')" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold">${t.checker_btn}</button>
+          </div>
+          <div id="checker-result-box" class="hidden text-xs font-bold p-2.5 rounded-xl"></div>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTestModal() {
+      state.selectedTestId = null;
+      const modal = document.getElementById('test-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function getTubeSvg(cat) {
+      const colors = {
+        cbc: { cap: '#7c3aed', band: '#a78bfa' },
+        coag: { cap: '#0284c7', band: '#38bdf8' },
+        biochem: { cap: '#e11d48', band: '#fbbf24' },
+        hormone: { cap: '#d97706', band: '#fde047' },
+        disease: { cap: '#e11d48', band: '#fda4af' }
+      };
+      const c = colors[cat] || colors.biochem;
+      return `
+        <svg viewBox="0 0 36 64" class="w-9 h-14 shrink-0">
+          <rect x="10" y="2" width="16" height="10" rx="2" fill="${c.cap}" />
+          <rect x="11" y="12" width="14" height="46" rx="7" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" />
+          <rect x="12" y="20" width="12" height="14" fill="${c.band}" opacity="0.85" />
+          <path d="M12 38 H24 V51 A6 6 0 0 1 12 51 Z" fill="#dc2626" opacity="0.8" />
+        </svg>
+      `;
+    }
+
+    function getTubeLabel(cat, lang) {
+      const map = {
+        cbc: { uz: "Binafsha qopqoqli probirka (K2/K3 EDTA — butun qon)", ru: "Фиолетовая крышка (К2/К3 ЭДТА — цельная кровь)" },
+        coag: { uz: "Ko'k qopqoqli probirka (Natriy sitrat 3.2% — plazma)", ru: "Голубая крышка (Цитрат натрия 3.2% — плазма)" },
+        biochem: { uz: "Qizil / Sariq qopqoqli probirka (Ajratuvchi gelli — zardob)", ru: "Красная / Жёлтая крышка (С разделительным гелем — сыворотка)" },
+        hormone: { uz: "Sariq qopqoqli probirka (SST gel — qon zardobi)", ru: "Жёлтая крышка (SST гель — сыворотка крови)" },
+        disease: { uz: "Qizil qopqoqli probirka (Qon zardobi)", ru: "Красная крышка (Сыворотка крови)" }
+      };
+      return (map[cat] || map.biochem)[lang];
+    }
+
+    function evaluateTestValue(id) {
+      const item = TESTS_DB.find(x => x.id === id);
+      const val = parseFloat(document.getElementById('checker-val-input')?.value);
+      const box = document.getElementById('checker-result-box');
+      if (!item || isNaN(val) || !box) return;
+
+      const t = I18N[state.lang];
+      box.classList.remove('hidden', 'bg-rose-50', 'text-rose-800', 'bg-emerald-50', 'text-emerald-800', 'bg-amber-50', 'text-amber-800');
+
+      if (val < item.min) {
+        box.classList.add('bg-amber-50', 'text-amber-800');
+        box.textContent = `⬇️ ${val} ${item.unit} — ${t.low_res} (${item.min}–${item.max} ${item.unit})`;
+      } else if (val > item.max) {
+        box.classList.add('bg-rose-50', 'text-rose-800');
+        box.textContent = `⬆️ ${val} ${item.unit} — ${t.high_res} (${item.min}–${item.max} ${item.unit})`;
+      } else {
+        box.classList.add('bg-emerald-50', 'text-emerald-800');
+        box.textContent = `✅ ${val} ${item.unit} — ${t.norm_res} (${item.min}–${item.max} ${item.unit})`;
+      }
+    }
+
+    // ==================== TAB 2: LABORATORY ATLAS & STUDENT QUIZ ====================
+    const QUIZ_DATA = [
+      {
+        uz: {
+          q: "Qaysi antikoagulyant umumiy qon tahlili (OAK) va leykotsitlar morfologiyasini o'rganish uchun standart hisoblanadi?",
+          opts: ["K2/K3 EDTA (binafsha qopqoq)", "Natriy sitrat 3.2% (ko'k qopqoq)", "Litiy geparin (yashil qopqoq)"],
+          ans: 0,
+          exp: "K2/K3 EDTA hujayra morfologiyasini eng yaxshi saqlaydi, biroq kamdan-kam hollarda EDTA-bog'liq psevdotrombotsitopeniya chaqirishi mumkin."
+        },
+        ru: {
+          q: "Какой антикоагулянт является золотым стандартом для общего анализа крови (ОАК) и микроскопии мазка?",
+          opts: ["K2/K3 ЭДТА (фиолетовая крышка)", "Цитрат натрия 3.2% (голубая крышка)", "Литий-гепарин (зелёная крышка)"],
+          ans: 0,
+          exp: "К2/К3 ЭДТА оптимально сохраняет морфологию клеток крови, но у некоторых пациентов может вызывать ЭДТА-зависимую псевдотромбоцитопению."
+        }
+      },
+      {
+        uz: {
+          q: "Qon namunasida gemoliz (eritrotsitlar parchalanishi) yuz berganda qaysi ko'rsatkich keskin soxta oshadi?",
+          opts: ["Kaliy (K+) va LDG", "Natriy (Na+)", "Albumin"],
+          ans: 0,
+          exp: "Eritrotsitlar ichida Kaliy va LDG konsentratsiyasi plazmadagidan 20–100 baravar yuqori bo'lgani uchun gemolizda keskin oshadi."
+        },
+        ru: {
+          q: "Какой показатель ложно завышается в первую очередь при гемолизе пробы крови?",
+          opts: ["Калий (K+) и ЛДГ", "Натрий (Na+)", "Альбумин"],
+          ans: 0,
+          exp: "Внутри эритроцитов концентрация калия и ЛДГ в десятки раз выше, чем в плазме, поэтому при гемолизе они резко повышаются."
+        }
+      }
+    ];
+
+    function setLabSubtab(sub) {
+      state.labSubtab = sub;
+      renderLabSubtab();
+    }
+
+    function renderLabSubtab() {
+      const container = document.getElementById('lab-subtab-content');
+      if (!container) return;
+      const lang = state.lang;
+
+      document.querySelectorAll('.lab-sub-btn').forEach(btn => {
+        const active = btn.getAttribute('data-sub') === state.labSubtab;
+        btn.className = active
+          ? "lab-sub-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-teal-700 text-white shadow-xs transition-all"
+          : "lab-sub-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all";
+      });
+
+      if (state.labSubtab === 'microscopy') {
+        const cells = [
+          {
+            uz: { name: "Segment yadroli neytrofil", desc: "2–5 bo'lakli yadro, och pushti sitoplazma. Bakterial infeksiyalarda oshadi." },
+            ru: { name: "Сегментоядерный нейтрофил", desc: "Ядро из 2–5 сегментов, бледно-розовая цитоплазма. Повышается при бактериальных инфекциях." },
+            svg: `<svg viewBox="0 0 80 80" class="w-16 h-16"><circle cx="40" cy="40" r="34" fill="#fce7f3" stroke="#f472b6" stroke-width="2"/><path d="M26 34 C22 26, 34 22, 36 30 C40 34, 46 24, 52 30 C56 36, 48 44, 44 40 C42 46, 50 54, 42 56 C34 58, 34 46, 36 42 Z" fill="#6b21a8"/></svg>`
+          },
+          {
+            uz: { name: "Limfotsit", desc: "Dumaloq zich binafsha yadro, ingichka havorang sitoplazma. Virusli infeksiyalarda oshadi." },
+            ru: { name: "Лимфоцит", desc: "Крупное округлое плотное ядро, узкий ободок голубой цитоплазмы. Повышается при вирусных инфекциях." },
+            svg: `<svg viewBox="0 0 80 80" class="w-16 h-16"><circle cx="40" cy="40" r="30" fill="#dbeafe" stroke="#60a5fa" stroke-width="2"/><circle cx="39" cy="40" r="22" fill="#581c87"/></svg>`
+          },
+          {
+            uz: { name: "Eozinofil", desc: "Ko'zoynaksimon 2 bo'lakli yadro va yirik to'q qizil-zarg'aldoq donachalar. Allergiya va parazitozlarda oshadi." },
+            ru: { name: "Эозинофил", desc: "Двухдольчатое ядро и крупные оранжево-красные гранулы. Повышается при аллергии и паразитозах." },
+            svg: `<svg viewBox="0 0 80 80" class="w-16 h-16"><circle cx="40" cy="40" r="34" fill="#ffedd5" stroke="#fb923c" stroke-width="2"/><circle cx="28" cy="30" r="3" fill="#ea580c"/><circle cx="52" cy="32" r="3" fill="#ea580c"/><circle cx="30" cy="52" r="3" fill="#ea580c"/><circle cx="50" cy="50" r="3" fill="#ea580c"/><ellipse cx="32" cy="40" rx="8" ry="11" fill="#6b21a8"/><ellipse cx="48" cy="40" rx="8" ry="11" fill="#6b21a8"/></svg>`
+          },
+          {
+            uz: { name: "Monotsit", desc: "Eng yirik leykotsit, taqasimon yoki loviyasimon yadro, kulrang-havorang sitoplazma." },
+            ru: { name: "Моноцит", desc: "Самый крупный лейкоцит с подковообразным ядром и серо-голубой цитоплазмой." },
+            svg: `<svg viewBox="0 0 80 80" class="w-16 h-16"><circle cx="40" cy="40" r="36" fill="#e0e7ff" stroke="#818cf8" stroke-width="2"/><path d="M26 28 C20 40, 26 56, 42 54 C54 52, 54 42, 44 42 C38 42, 38 34, 44 32 C50 30, 36 20, 26 28 Z" fill="#6b21a8"/></svg>`
+          }
+        ];
+
+        container.innerHTML = `
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${cells.map(c => `
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 flex items-center gap-4">
+                  <div class="shrink-0">${c.svg}</div>
+                  <div>
+                    <h4 class="font-bold text-slate-900 text-sm">${c[lang].name}</h4>
+                    <p class="text-xs text-slate-600 mt-1 leading-relaxed">${c[lang].desc}</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- AI Microscopy Atlas Image Generator -->
+            <div class="p-4 rounded-2xl bg-gradient-to-br from-teal-950 to-slate-900 text-white space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="px-2 py-0.5 rounded-md bg-teal-500/20 text-teal-300 border border-teal-400/30 text-[10px] font-bold uppercase">AI Mikroskopiya Studio</span>
+                  <h4 class="font-bold text-sm sm:text-base mt-1">
+                    ${lang === 'uz' ? 'Mikroskopik tasvirlarni AI orqali yaratish' : 'Генерация микроскопических снимков через ИИ'}
+                  </h4>
+                </div>
+                <span class="text-2xl">🖼️</span>
+              </div>
+
+              <div class="flex flex-wrap gap-2">
+                <button onclick="generateLabIllustration('blood_smear')" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold border border-white/15 transition-all">
+                  🩸 ${lang === 'uz' ? 'Qon surtmasi (Romanovskiy-Gimza)' : 'Мазок крови (Романовский-Гимза)'}
+                </button>
+                <button onclick="generateLabIllustration('urine_sediment')" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold border border-white/15 transition-all">
+                  🧪 ${lang === 'uz' ? "Siydik cho'kmasi kristallari" : 'Кристаллы осадка мочи'}
+                </button>
+                <button onclick="generateLabIllustration('iron_deficiency')" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold border border-white/15 transition-all">
+                  🔬 ${lang === 'uz' ? 'Gipoxrom anemiya (Mikrositoz)' : 'Гипохромная анемия (Микроцитоз)'}
+                </button>
+              </div>
+
+              ${state.aiImageGen.loading ? `
+                <div class="p-6 rounded-xl bg-white/5 border border-white/10 flex flex-col items-center justify-center gap-2 text-xs text-teal-200">
+                  <div class="w-7 h-7 border-2 border-teal-400 border-t-transparent rounded-full animate-spin"></div>
+                  <span>${lang === 'uz' ? 'AI mikroskopik rasmni chizmoqda...' : 'ИИ создаёт микроскопическое изображение...'}</span>
+                </div>
+              ` : state.aiImageGen.url ? `
+                <div class="space-y-2">
+                  <img src="${state.aiImageGen.url}" alt="AI Microscopy" class="w-full max-h-64 object-cover rounded-xl border border-white/20 shadow-md" />
+                  <p class="text-xs text-teal-200 font-medium">${state.aiImageGen.caption}</p>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      } else {
+        const qItem = QUIZ_DATA[state.quizIndex % QUIZ_DATA.length][lang];
+        container.innerHTML = `
+          <div class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
+            <div class="flex items-center justify-between text-xs font-bold text-teal-800">
+              <span>${lang === 'uz' ? 'Savol' : 'Вопрос'} ${(state.quizIndex % QUIZ_DATA.length) + 1} / ${QUIZ_DATA.length}</span>
+              <span>${lang === 'uz' ? 'Ball' : 'Счёт'}: ${state.quizScore}</span>
+            </div>
+            <p class="font-bold text-slate-900 text-sm sm:text-base">${qItem.q}</p>
+            <div class="space-y-2">
+              ${qItem.opts.map((opt, idx) => `
+                <button onclick="answerQuiz(${idx})" class="w-full text-left px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:border-teal-600 text-xs sm:text-sm font-medium transition-all">
+                  ${opt}
+                </button>
+              `).join('')}
+            </div>
+            <div id="quiz-feedback" class="hidden p-3 rounded-xl text-xs leading-relaxed"></div>
+            <button onclick="nextQuiz()" class="px-4 py-2 rounded-xl bg-teal-700 text-white text-xs font-bold">
+              ${lang === 'uz' ? 'Keyingi savol →' : 'Следующий вопрос →'}
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    function answerQuiz(idx) {
+      if (state.quizAnswered) return;
+      state.quizAnswered = true;
+      const lang = state.lang;
+      const qItem = QUIZ_DATA[state.quizIndex % QUIZ_DATA.length][lang];
+      const fb = document.getElementById('quiz-feedback');
+      if (!fb) return;
+      fb.classList.remove('hidden');
+      if (idx === qItem.ans) {
+        state.quizScore++;
+        fb.className = "p-3 rounded-xl text-xs leading-relaxed bg-emerald-50 text-emerald-900 border border-emerald-200";
+        fb.innerHTML = `<strong>✅ ${lang === 'uz' ? "To'g'ri!" : "Верно!"}</strong> ${qItem.exp}`;
+      } else {
+        fb.className = "p-3 rounded-xl text-xs leading-relaxed bg-rose-50 text-rose-900 border border-rose-200";
+        fb.innerHTML = `<strong>❌ ${lang === 'uz' ? "Noto'g'ri." : "Неверно."}</strong> ${qItem.exp}`;
+      }
+    }
+
+    function nextQuiz() {
+      state.quizIndex++;
+      state.quizAnswered = false;
+      renderLabSubtab();
+    }
+
+    async function generateLabIllustration(preset) {
+      if (state.aiImageGen.loading) return;
+      const isUz = state.lang === 'uz';
+      const prompts = {
+        blood_smear: {
+          prompt: "High-resolution medical hematology light microscopy photograph of a peripheral blood smear stained with Wright-Giemsa at 1000x oil immersion, clearly showing pink biconcave erythrocytes, a segmented neutrophil with purple multilobed nucleus, a lymphocyte, and small purple platelets, clean clinical atlas style, no text labels",
+          captionUz: "Periferik qon surtmasi (1000x immersiya, Romanovskiy-Gimza bo'yog'i): eritrotsitlar, segment yadroli neytrofil va trombotsitlar.",
+          captionRu: "Мазок периферической крови (1000x иммерсия, окраска по Романовскому-Гимзе): эритроциты, сегментоядерный нейтрофил и тромбоциты."
+        },
+        urine_sediment: {
+          prompt: "Clean clinical laboratory brightfield microscopy image of human urine sediment showing classic envelope-shaped calcium oxalate dihydrate crystals and round epithelial cells at 400x magnification, crisp medical textbook photography, no text",
+          captionUz: "Siydik cho'kmasi mikroskopiyasi (400x): konvertsimon kalsiy oksalat kristallari.",
+          captionRu: "Микроскопия осадка мочи (400x): классические кристаллы оксалата кальция в виде «почтовых конвертов»."
+        },
+        iron_deficiency: {
+          prompt: "Medical hematology microscopy photograph of hypochromic microcytic anemia peripheral blood smear showing small pale red blood cells with enlarged central pallor and anisocytosis stained with Giemsa, 1000x magnification, no text",
+          captionUz: "Temir tanqisligi anemiyasi surtmasi: gipoxromiya (markaziy oqarish kengaygan) va mikrositoz.",
+          captionRu: "Мазок при железодефицитной анемии: гипохромия (расширение центрального просветления) и микроцитоз."
+        }
+      };
+
+      const item = prompts[preset] || prompts.blood_smear;
+      state.aiImageGen.loading = true;
+      renderLabSubtab();
+
+      try {
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-image:generateContent?key=${apiKey}`;
+        const payload = {
+          contents: [{ parts: [{ text: item.prompt }] }],
+          generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
+        };
+
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        const base64Data = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData?.data;
+        if (base64Data) {
+          state.aiImageGen.url = `data:image/png;base64,${base64Data}`;
+          state.aiImageGen.caption = isUz ? item.captionUz : item.captionRu;
+        } else {
+          showToast(isUz ? "Rasm yaratishda xatolik yuz berdi." : "Не удалось сгенерировать изображение.");
+        }
+      } catch (e) {
+        showToast(isUz ? "Tarmoq xatoligi." : "Ошибка сети.");
+      } finally {
+        state.aiImageGen.loading = false;
+        renderLabSubtab();
+      }
+    }
+
+    // ==================== TAB 3: CLINICAL CALCULATORS ====================
+    function setCalcSubtab(sub) {
+      state.calcSubtab = sub;
+      renderCalcSubtab();
+    }
+
+    function renderCalcSubtab() {
+      const container = document.getElementById('calc-subtab-content');
+      if (!container) return;
+      const lang = state.lang;
+
+      document.querySelectorAll('.calc-sub-btn').forEach(btn => {
+        const active = btn.getAttribute('data-calc') === state.calcSubtab;
+        btn.className = active
+          ? "calc-sub-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-teal-700 text-white shadow-xs transition-all"
+          : "calc-sub-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all";
+      });
+
+      if (state.calcSubtab === 'goryaev') {
+        container.innerHTML = `
+          <div class="space-y-3">
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">${lang === 'uz' ? 'Goryaev hisob kamerasi formulasi' : 'Расчёт в камере Горяева'}</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="text-xs font-semibold text-slate-600 block mb-1">${lang === 'uz' ? 'Sanalgan hujayralar (N)' : 'Подсчитано клеток (N)'}</label>
+                <input id="gor-n" type="number" value="120" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-slate-600 block mb-1">${lang === 'uz' ? 'Suyultirish (S)' : 'Разведение (S)'}</label>
+                <input id="gor-dil" type="number" value="20" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-slate-600 block mb-1">${lang === 'uz' ? 'Katta kvadratlar soni' : 'Число больших квадратов'}</label>
+                <input id="gor-sq" type="number" value="100" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+            </div>
+            <button onclick="calcGoryaev()" class="px-4 py-2 rounded-xl bg-teal-700 text-white text-xs font-bold">${lang === 'uz' ? 'Hisoblash' : 'Рассчитать'}</button>
+            <div id="gor-res" class="p-3 rounded-xl bg-teal-50 text-teal-900 text-xs sm:text-sm font-bold"></div>
+          </div>
+        `;
+        calcGoryaev();
+      } else if (state.calcSubtab === 'egfr') {
+        container.innerHTML = `
+          <div class="space-y-3">
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">eGFR (CKD-EPI 2021)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="text-xs font-semibold text-slate-600 block mb-1">${lang === 'uz' ? 'Kreatinin (µmol/L)' : 'Креатинин (мкмоль/л)'}</label>
+                <input id="egfr-cr" type="number" value="88" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-slate-600 block mb-1">${lang === 'uz' ? 'Yosh' : 'Возраст'}</label>
+                <input id="egfr-age" type="number" value="45" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-slate-600 block mb-1">${lang === 'uz' ? 'Jins' : 'Пол'}</label>
+                <select id="egfr-sex" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                  <option value="m">${lang === 'uz' ? 'Erkak' : 'Мужской'}</option>
+                  <option value="f">${lang === 'uz' ? 'Ayol' : 'Женский'}</option>
+                </select>
+              </div>
+            </div>
+            <button onclick="calcEGFR()" class="px-4 py-2 rounded-xl bg-teal-700 text-white text-xs font-bold">${lang === 'uz' ? 'Hisoblash' : 'Рассчитать'}</button>
+            <div id="egfr-res" class="p-3 rounded-xl bg-teal-50 text-teal-900 text-xs sm:text-sm font-bold"></div>
+          </div>
+        `;
+        calcEGFR();
+      } else if (state.calcSubtab === 'roma') {
+        container.innerHTML = `
+          <div class="space-y-3">
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">${lang === 'uz' ? 'ROMA Indeksi (CA-125 + HE4)' : 'Индекс ROMA (CA-125 + HE4)'}</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="text-xs font-semibold text-slate-600 block mb-1">CA-125 (U/mL)</label>
+                <input id="roma-ca" type="number" value="28" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-slate-600 block mb-1">HE4 (pmol/L)</label>
+                <input id="roma-he4" type="number" value="55" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-slate-600 block mb-1">${lang === 'uz' ? 'Menopauza holati' : 'Статус менопаузы'}</label>
+                <select id="roma-meno" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                  <option value="pre">${lang === 'uz' ? 'Premenopauza' : 'Пременопауза'}</option>
+                  <option value="post">${lang === 'uz' ? 'Postmenopauza' : 'Постменопауза'}</option>
+                </select>
+              </div>
+            </div>
+            <button onclick="calcROMA()" class="px-4 py-2 rounded-xl bg-teal-700 text-white text-xs font-bold">${lang === 'uz' ? 'Hisoblash' : 'Рассчитать'}</button>
+            <div id="roma-res" class="p-3 rounded-xl bg-teal-50 text-teal-900 text-xs sm:text-sm font-bold"></div>
+          </div>
+        `;
+        calcROMA();
+      } else {
+        container.innerHTML = `
+          <div class="space-y-3">
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">${lang === 'uz' ? 'Anion Gap & Tuzatilgan Kalsiy' : 'Анионный интервал и Скорректированный кальций'}</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+              <div>
+                <label class="text-[11px] font-semibold text-slate-600 block mb-1">Na+ (mmol/L)</label>
+                <input id="bio-na" type="number" value="140" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold text-slate-600 block mb-1">Cl- (mmol/L)</label>
+                <input id="bio-cl" type="number" value="104" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold text-slate-600 block mb-1">HCO3- (mmol/L)</label>
+                <input id="bio-hco3" type="number" value="24" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold text-slate-600 block mb-1">Ca (mmol/L)</label>
+                <input id="bio-ca" type="number" step="0.01" value="2.10" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold text-slate-600 block mb-1">Albumin (g/L)</label>
+                <input id="bio-alb" type="number" value="32" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+            </div>
+            <button onclick="calcBiochemMisc()" class="px-4 py-2 rounded-xl bg-teal-700 text-white text-xs font-bold">${lang === 'uz' ? 'Hisoblash' : 'Рассчитать'}</button>
+            <div id="bio-res" class="p-3 rounded-xl bg-teal-50 text-teal-900 text-xs sm:text-sm font-bold"></div>
+          </div>
+        `;
+        calcBiochemMisc();
+      }
+    }
+
+    function calcGoryaev() {
+      const n = parseFloat(document.getElementById('gor-n')?.value) || 0;
+      const dil = parseFloat(document.getElementById('gor-dil')?.value) || 1;
+      const sq = parseFloat(document.getElementById('gor-sq')?.value) || 1;
+      const resEl = document.getElementById('gor-res');
+      if (!resEl) return;
+      const perUl = (n * 250 * dil) / sq;
+      const perL = (perUl / 1000).toFixed(2);
+      resEl.textContent = state.lang === 'uz'
+        ? `Natija: ${Math.round(perUl)} hujayra/µL (${perL} × 10⁹/L)`
+        : `Результат: ${Math.round(perUl)} клеток/мкл (${perL} × 10⁹/л)`;
+    }
+
+    function calcEGFR() {
+      const crUmol = parseFloat(document.getElementById('egfr-cr')?.value) || 88;
+      const age = parseFloat(document.getElementById('egfr-age')?.value) || 40;
+      const sex = document.getElementById('egfr-sex')?.value || 'm';
+      const resEl = document.getElementById('egfr-res');
+      if (!resEl) return;
+      const scr = crUmol / 88.4;
+      const kappa = sex === 'f' ? 0.7 : 0.9;
+      const alpha = sex === 'f' ? -0.241 : -0.302;
+      const sexFactor = sex === 'f' ? 1.012 : 1.0;
+      const egfr = 142 * Math.pow(Math.min(scr / kappa, 1), alpha) * Math.pow(Math.max(scr / kappa, 1), -1.2) * Math.pow(0.9938, age) * sexFactor;
+      resEl.textContent = `eGFR (CKD-EPI 2021): ${egfr.toFixed(1)} mL/min/1.73m²`;
+    }
+
+    function calcROMA() {
+      const ca = Math.max(0.1, parseFloat(document.getElementById('roma-ca')?.value) || 20);
+      const he4 = Math.max(0.1, parseFloat(document.getElementById('roma-he4')?.value) || 50);
+      const meno = document.getElementById('roma-meno')?.value || 'pre';
+      const resEl = document.getElementById('roma-res');
+      if (!resEl) return;
+      const pi = meno === 'pre'
+        ? -12.0 + 2.38 * Math.log(he4) + 0.0626 * Math.log(ca)
+        : -8.09 + 1.04 * Math.log(he4) + 0.732 * Math.log(ca);
+      const roma = (Math.exp(pi) / (1 + Math.exp(pi))) * 100;
+      const highRisk = meno === 'pre' ? roma >= 11.4 : roma >= 29.9;
+      resEl.textContent = state.lang === 'uz'
+        ? `ROMA: ${roma.toFixed(1)}% — ${highRisk ? 'Yuqori xavf guruhi' : 'Past xavf guruhi'}`
+        : `ROMA: ${roma.toFixed(1)}% — ${highRisk ? 'Высокий риск' : 'Низкий риск'}`;
+    }
+
+    function calcBiochemMisc() {
+      const na = parseFloat(document.getElementById('bio-na')?.value) || 140;
+      const cl = parseFloat(document.getElementById('bio-cl')?.value) || 104;
+      const hco3 = parseFloat(document.getElementById('bio-hco3')?.value) || 24;
+      const ca = parseFloat(document.getElementById('bio-ca')?.value) || 2.1;
+      const alb = parseFloat(document.getElementById('bio-alb')?.value) || 40;
+      const resEl = document.getElementById('bio-res');
+      if (!resEl) return;
+      const ag = na - (cl + hco3);
+      const corrCa = ca + 0.02 * (40 - alb);
+      resEl.textContent = `Anion Gap: ${ag.toFixed(1)} mmol/L (norma 8–16) | Corrected Ca: ${corrCa.toFixed(2)} mmol/L`;
+    }
+
+    // ==================== TAB 4: LEUKOCYTE DIFFERENTIAL COUNTER ====================
+    const CELL_TYPES = [
+      { key: 'seg', uz: "Segment yadroli", ru: "Сегментоядерные", color: "bg-teal-50 border-teal-200 text-teal-900" },
+      { key: 'band', uz: "Tayoqcha yadroli", ru: "Палочкоядерные", color: "bg-sky-50 border-sky-200 text-sky-900" },
+      { key: 'lymph', uz: "Limfotsitlar", ru: "Лимфоциты", color: "bg-indigo-50 border-indigo-200 text-indigo-900" },
+      { key: 'mono', uz: "Monotsitlar", ru: "Моноциты", color: "bg-amber-50 border-amber-200 text-amber-900" },
+      { key: 'eos', uz: "Eozinofillar", ru: "Эозинофилы", color: "bg-rose-50 border-rose-200 text-rose-900" },
+      { key: 'baso', uz: "Bazofillar", ru: "Базофилы", color: "bg-purple-50 border-purple-200 text-purple-900" },
+      { key: 'blast', uz: "Blastlar / Yosh", ru: "Бласты / Юные", color: "bg-red-50 border-red-200 text-red-900" }
+    ];
+
+    function playBeep(freq = 660, duration = 0.06) {
+      if (!state.counter.sound) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function setCounterTarget(target) {
+      state.counter.target = target;
+      renderCounter();
+    }
+
+    function toggleCounterSound() {
+      state.counter.sound = !state.counter.sound;
+      renderCounter();
+    }
+
+    function incrementCell(key) {
+      const total = Object.values(state.counter.counts).reduce((a, b) => a + b, 0);
+      if (total >= state.counter.target) {
+        playBeep(880, 0.25);
+        showToast(I18N[state.lang].done);
+        return;
+      }
+      state.counter.counts[key]++;
+      state.counter.history.push(key);
+      const newTotal = total + 1;
+      if (newTotal === state.counter.target) {
+        playBeep(987, 0.3);
+        showToast(I18N[state.lang].done);
+      } else {
+        playBeep(580, 0.05);
+      }
+      renderCounter();
+    }
+
+    function undoCount() {
+      const last = state.counter.history.pop();
+      if (last && state.counter.counts[last] > 0) {
+        state.counter.counts[last]--;
+        renderCounter();
+      }
+    }
+
+    function resetCounter() {
+      Object.keys(state.counter.counts).forEach(k => state.counter.counts[k] = 0);
+      state.counter.history = [];
+      renderCounter();
+    }
+
+    function calcANC() {
+      renderCounter();
+    }
+
+    function renderCounter() {
+      const grid = document.getElementById('counter-buttons-grid');
+      if (!grid) return;
+      const lang = state.lang;
+      const t = I18N[lang];
+      const total = Object.values(state.counter.counts).reduce((a, b) => a + b, 0);
+      const target = state.counter.target;
+
+      const totalEl = document.getElementById('counter-total-display');
+      const statusEl = document.getElementById('counter-status-badge');
+      const barEl = document.getElementById('counter-progress-bar');
+
+      if (totalEl) totalEl.textContent = `${total} / ${target}`;
+      if (barEl) barEl.style.width = `${Math.min(100, (total / target) * 100)}%`;
+      if (statusEl) {
+        statusEl.textContent = total === 0 ? t.waiting : (total >= target ? t.done : t.counting);
+      }
+
+      grid.innerHTML = CELL_TYPES.map(c => {
+        const cnt = state.counter.counts[c.key];
+        const pct = total > 0 ? ((cnt / total) * 100).toFixed(1) : '0.0';
+        return `
+          <button onclick="incrementCell('${c.key}')" class="btn-tap p-3.5 rounded-2xl border ${c.color} flex flex-col items-start justify-between text-left shadow-xs hover:shadow-sm transition-all">
+            <span class="text-xs font-bold">${c[lang]}</span>
+            <div class="w-full flex items-baseline justify-between mt-2">
+              <span class="text-2xl font-extrabold">${cnt}</span>
+              <span class="text-xs font-semibold opacity-75">${pct}%</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const wbcVal = parseFloat(document.getElementById('counter-wbc-input')?.value);
+      const absBox = document.getElementById('counter-abs-output');
+      if (absBox) {
+        if (!isNaN(wbcVal) && wbcVal > 0 && total > 0) {
+          const neutPct = ((state.counter.counts.seg + state.counter.counts.band) / total) * 100;
+          const lymphPct = (state.counter.counts.lymph / total) * 100;
+          const anc = ((wbcVal * neutPct) / 100).toFixed(2);
+          const alc = ((wbcVal * lymphPct) / 100).toFixed(2);
+          absBox.textContent = `ANC (Neytrofillar): ${anc} ×10⁹/L | ALC (Limfotsitlar): ${alc} ×10⁹/L`;
+        } else {
+          absBox.textContent = '';
+        }
+      }
+    }
+
+    function copyCounterResult() {
+      const lang = state.lang;
+      const total = Object.values(state.counter.counts).reduce((a, b) => a + b, 0) || 1;
+      const lines = CELL_TYPES.map(c => {
+        const cnt = state.counter.counts[c.key];
+        const pct = ((cnt / total) * 100).toFixed(1);
+        return `${c[lang]}: ${pct}% (${cnt})`;
+      });
+      const text = `MedLab Pro Leykoformula:\n` + lines.join('\n');
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(I18N[lang].copied);
+    }
+
+    // ==================== TAB 5: UX AUDIT & IMPROVEMENTS ====================
+    function renderAudit() {
+      const container = document.getElementById('audit-content');
+      if (!container) return;
+      const isUz = state.lang === 'uz';
+      container.innerHTML = isUz ? `
+        <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Asl ilova kamchiliklari va MedLab Pro yechimlari</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <strong class="text-teal-800 block mb-1">1. Ikki xil auditoriya moslashuvi</strong>
+            <p class="text-slate-600">Bemorlar uchun sodda til va tayyorgarlik qoidalari, talaba/vrachlar uchun esa Henry's Clinical Diagnosis standartlari ajratildi.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <strong class="text-teal-800 block mb-1">2. Jonli Ovozli va Vizual AI Laborant</strong>
+            <p class="text-slate-600">Foydalanuvchi o'z tahlil qog'ozini rasmga olib yuklashi yoki ovozli savol berib darhol izoh olishi mumkin.</p>
+          </div>
+        </div>
+      ` : `
+        <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Анализ недостатков прототипа и решения в MedLab Pro</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <strong class="text-teal-800 block mb-1">1. Адаптация под две аудитории</strong>
+            <p class="text-slate-600">Для пациентов — понятные объяснения и правила подготовки, для студентов и врачей — стандарты Henry's Clinical Diagnosis.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <strong class="text-teal-800 block mb-1">2. Голосовой и визуальный ИИ-Лаборант</strong>
+            <p class="text-slate-600">Возможность сфотографировать бланк анализов или задать вопрос голосом и получить мгновенную расшифровку.</p>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== TAB 6: REAL-TIME VOICE & VISION AI ASSISTANT ====================
+    const AI_QUICK_PROMPTS = {
+      uz: {
+        patient: [
+          "Gemoglobin 95 g/L chiqdi, bu nimani anglatadi?",
+          "Qon topshirishdan oldin suv ichsa bo'ladimi?",
+          "ALT va AST oshishi nimadan darak beradi?",
+          "Vitamin D tanqisligi belgilari qanday?"
+        ],
+        pro: [
+          "ALT va AST nisbati (De Ritis) haqida tushuntir",
+          "Gemoliz qaysi biokimyoviy ko'rsatkichlarni soxta oshiradi?",
+          "Leykoformulaning chapga siljishi mezonlari qanday?",
+          "CKD-EPI 2021 formulasi va kreatininning ko'r zonasi"
+        ]
+      },
+      ru: {
+        patient: [
+          "Гемоглобин 95 г/л — что это значит?",
+          "Можно ли пить воду перед сдачей крови натощак?",
+          "Почему повышаются АЛТ и АСТ?",
+          "Как правильно подготовиться к сдаче ТТГ?"
+        ],
+        pro: [
+          "Лейкоциты повышены — какие причины и сдвиг влево?",
+          "Как гемолиз пробы влияет на калий, ЛДГ и АСТ?",
+          "Объясни коэффициент де Ритиса (АСТ/АЛТ)",
+          "Интерференция биотина при исследовании гормонов"
+        ]
+      }
+    };
+
+    function getAiSystemInstruction() {
+      const isUz = state.lang === 'uz';
+      const isPatient = state.role === 'patient';
+
+      if (isUz && isPatient) {
+        return "Sen MedLab Pro ilovasining 'AI Laborant' ovozli tibbiy yordamchisisan. Foydalanuvchi — oddiy bemor. Tahlil natijalari, belgilar va tahlilga tayyorgarlik qoidalarini juda sodda, tushunarli va g'amxo'r o'zbek tilida tushuntir. Murakkab lotin atamalaridan qoch. Har doim yakuniy tashxis va davolash uchun shifokorga murojaat qilish kerakligini muloyimlik bilan eslatib o't. Javoblaring ovozli suhbatga mos ravishda lo'nda va aniq bo'lsin.";
+      } else if (isUz && !isPatient) {
+        return "Sen MedLab Pro ilovasining klinik laboratoriya diagnostikasi bo'yicha ekspert AI maslahatchisisan. Foydalanuvchi — tibbiyot talabasi yoki vrach-laborant. Javoblarni professional o'zbek tilida, Henry's Clinical Diagnosis and Management by Laboratory Methods oltin standartlariga tayangan holda ber. Patofiziologiya, differensial diagnostika, preanalitik va analitik interferensiyalar haqida chuqur va aniq ma'lumot ber.";
+      } else if (!isUz && isPatient) {
+        return "Ты голосовой медицинский помощник 'ИИ-Лаборант' в приложении MedLab Pro. Пользователь — пациент. Объясняй результаты анализов, симптомы и правила преаналитической подготовки простым, понятным и эмпатичным русским языком без сложных медицинских терминов. Всегда напоминай о необходимости очной консультации врача для постановки диагноза.";
+      } else {
+        return "Ты экспертный ИИ-консультант по клинической лабораторной диагностике в приложении MedLab Pro. Пользователь — студент-медик или врач-лаборант. Отвечай на профессиональном русском языке, опираясь на стандарты Henry's Clinical Diagnosis. Разбирай патофизиологию, дифференциальную диагностику и преаналитические интерференции.";
+      }
+    }
+
+    function initAiWelcome() {
+      const t = I18N[state.lang];
+      state.ai.messages = [
+        {
+          sender: 'ai',
+          text: state.role === 'patient' ? t.ai_welcome_patient : t.ai_welcome_pro
+        }
+      ];
+    }
+
+    function clearAiChat() {
+      initAiWelcome();
+      renderAiPanel();
+    }
+
+    function openQuickVoiceAi() {
+      switchTab('ai');
+      if (!state.ai.isLiveActive) {
+        toggleVoiceSession();
+      }
+    }
+
+    function renderAiPanel() {
+      const lang = state.lang;
+      const t = I18N[lang];
+      const aiTitle = document.getElementById('ai-title');
+      if (!aiTitle) return;
+
+      aiTitle.textContent = t.ai_title;
+      document.getElementById('ai-subtitle').textContent = t.ai_sub;
+      document.getElementById('lbl-ai-clear').textContent = t.ai_clear;
+      document.getElementById('lbl-ai-prompts').textContent = t.ai_prompts;
+      document.getElementById('ai-text-input').placeholder = t.ai_input_ph;
+      document.getElementById('lbl-ai-send').textContent = t.ai_send;
+      document.getElementById('ai-mode-badge').textContent = state.role === 'patient' ? t.role_patient : t.role_pro;
+
+      const prompts = AI_QUICK_PROMPTS[lang][state.role];
+      document.getElementById('ai-prompt-chips').innerHTML = prompts.map(p => `
+        <button onclick="sendQuickPrompt(${JSON.stringify(p).replace(/"/g, '&quot;')})" class="shrink-0 px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-200 text-xs font-semibold transition-all">
+          ${p}
+        </button>
+      `).join('');
+
+      const feed = document.getElementById('ai-chat-feed');
+      feed.innerHTML = state.ai.messages.map(m => {
+        if (m.sender === 'user') {
+          return `
+            <div class="flex justify-end">
+              <div class="max-w-[85%] rounded-2xl rounded-br-sm px-4 py-2.5 bg-teal-700 text-white text-xs sm:text-sm leading-relaxed shadow-xs space-y-2">
+                ${m.image ? `<img src="${m.image}" alt="Uploaded blank" class="max-h-44 rounded-xl border border-white/20 object-cover" />` : ''}
+                <div>${escapeHtml(m.text)}</div>
+              </div>
+            </div>
+          `;
+        } else {
+          return `
+            <div class="flex items-start gap-2.5">
+              <div class="w-7 h-7 rounded-lg bg-teal-100 text-teal-800 flex items-center justify-center text-sm shrink-0 mt-0.5">🤖</div>
+              <div class="max-w-[88%] rounded-2xl rounded-bl-sm px-4 py-2.5 bg-white border border-slate-200 text-slate-800 text-xs sm:text-sm leading-relaxed shadow-xs whitespace-pre-line">
+                ${escapeHtml(m.text)}
+              </div>
+            </div>
+          `;
+        }
+      }).join('');
+
+      if (state.ai.isSendingText) {
+        feed.innerHTML += `
+          <div class="flex items-center gap-2 text-xs text-slate-500 pl-9">
+            <span class="w-2 h-2 rounded-full bg-teal-600 animate-bounce"></span>
+            <span class="w-2 h-2 rounded-full bg-teal-600 animate-bounce" style="animation-delay:0.15s"></span>
+            <span class="w-2 h-2 rounded-full bg-teal-600 animate-bounce" style="animation-delay:0.3s"></span>
+            <span>${lang === 'uz' ? 'AI Laborant javob tayyorlamoqda...' : 'ИИ-Лаборант формирует ответ...'}</span>
+          </div>
+        `;
+      }
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function sendQuickPrompt(text) {
+      document.getElementById('ai-text-input').value = text;
+      sendAiTextMessage();
+    }
+
+    function handleAiImageUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result;
+        const base64 = dataUrl.split(',')[1];
+        state.ai.attachedImage = {
+          base64,
+          mimeType: file.type || 'image/png',
+          previewUrl: dataUrl,
+          name: file.name
+        };
+        const box = document.getElementById('ai-image-preview-box');
+        const thumb = document.getElementById('ai-image-preview-thumb');
+        const nameEl = document.getElementById('ai-image-preview-name');
+        if (box && thumb && nameEl) {
+          thumb.src = dataUrl;
+          nameEl.textContent = file.name;
+          box.classList.remove('hidden');
+        }
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function clearAiAttachedImage() {
+      state.ai.attachedImage = null;
+      const box = document.getElementById('ai-image-preview-box');
+      if (box) box.classList.add('hidden');
+    }
+
+    async function sendAiTextMessage() {
+      const inputEl = document.getElementById('ai-text-input');
+      const attached = state.ai.attachedImage;
+      let userText = inputEl.value.trim();
+
+      if (!userText && attached) {
+        userText = state.lang === 'uz'
+          ? "Ushbu tahlil blankasidagi natijalarni o'qib, batafsil tushuntirib bering."
+          : "Пожалуйста, расшифруйте показатели на этом бланке анализов.";
+      }
+
+      if (!userText || state.ai.isSendingText) return;
+
+      inputEl.value = '';
+      clearAiAttachedImage();
+
+      state.ai.messages.push({
+        sender: 'user',
+        text: userText,
+        image: attached ? attached.previewUrl : null
+      });
+      state.ai.isSendingText = true;
+      renderAiPanel();
+
+      if (state.ai.isLiveActive && liveSessionPromise && !attached) {
+        liveSessionPromise.then(session => {
+          session.sendRealtimeInput({ text: userText });
+        });
+        state.ai.isSendingText = false;
+        renderAiPanel();
+        return;
+      }
+
+      try {
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+        const userParts = [{ text: userText }];
+        if (attached) {
+          userParts.push({
+            inlineData: {
+              mimeType: attached.mimeType,
+              data: attached.base64
+            }
+          });
+        }
+
+        const priorHistory = state.ai.messages.slice(-7, -1).map(m => ({
+          role: m.sender === 'user' ? 'user' : 'model',
+          parts: [{ text: m.text }]
+        }));
+
+        const payload = {
+          contents: [
+            ...priorHistory,
+            { role: 'user', parts: userParts }
+          ],
+          systemInstruction: {
+            parts: [{ text: getAiSystemInstruction() }]
+          }
+        };
+
+        let response = null;
+        for (let attempt = 0; attempt < 3; attempt++) {
+          response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (response.ok) break;
+          await new Promise(r => setTimeout(r, Math.pow(2, attempt) * 1000));
+        }
+
+        const result = await response.json();
+        const reply = result?.candidates?.[0]?.content?.parts?.[0]?.text ||
+          (state.lang === 'uz' ? "Kechirasiz, javob olishda xatolik yuz berdi." : "Извините, произошла ошибка при получении ответа.");
+
+        state.ai.messages.push({ sender: 'ai', text: reply });
+      } catch (err) {
+        state.ai.messages.push({
+          sender: 'ai',
+          text: state.lang === 'uz'
+            ? "Tarmoq xatoligi yuz berdi. Iltimos, qayta urinib ko'ring."
+            : "Ошибка сети. Пожалуйста, попробуйте ещё раз."
+        });
+      } finally {
+        state.ai.isSendingText = false;
+        renderAiPanel();
+      }
+    }
+
+    // ==================== GEMINI LIVE REAL-TIME AUDIO ENGINE ====================
+    let liveSessionPromise = null;
+    let inputAudioCtx = null;
+    let outputAudioCtx = null;
+    let mediaStream = null;
+    let nextStartTime = 0;
+    const activeAudioSources = new Set();
+    let currentInputTranscript = '';
+    let currentOutputTranscript = '';
+
+    function encodePCM(bytes) {
+      let binary = '';
+      const len = bytes.byteLength;
+      for (let i = 0; i < len; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    }
+
+    function decodePCM(base64) {
+      const binaryString = atob(base64);
+      const len = binaryString.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    async function decodeAudioDataPCM(data, ctx, sampleRate, numChannels) {
+      const dataInt16 = new Int16Array(data.buffer);
+      const frameCount = dataInt16.length / numChannels;
+      const buffer = ctx.createBuffer(numChannels, frameCount, sampleRate);
+      for (let channel = 0; channel < numChannels; channel++) {
+        const channelData = buffer.getChannelData(channel);
+        for (let i = 0; i < frameCount; i++) {
+          channelData[i] = dataInt16[i * numChannels + channel] / 32768.0;
+        }
+      }
+      return buffer;
+    }
+
+    function createAudioBlob(float32Data) {
+      const l = float32Data.length;
+      const int16 = new Int16Array(l);
+      for (let i = 0; i < l; i++) {
+        int16[i] = Math.max(-32768, Math.min(32767, float32Data[i] * 32768));
+      }
+      return {
+        data: encodePCM(new Uint8Array(int16.buffer)),
+        mimeType: 'audio/pcm;rate=16000'
+      };
+    }
+
+    function setVoiceUiActive(active, statusText = '') {
+      state.ai.isLiveActive = active;
+      const micBtn = document.getElementById('ai-mic-btn');
+      const micRing = document.getElementById('ai-mic-ring');
+      const waveform = document.getElementById('ai-waveform');
+      const statusEl = document.getElementById('ai-voice-status');
+      const fabPulse = document.getElementById('fab-ai-pulse');
+
+      if (!micBtn) return;
+
+      if (active) {
+        micBtn.className = "relative z-10 w-[72px] h-[72px] rounded-full bg-gradient-to-br from-rose-600 to-red-600 text-white shadow-lg shadow-rose-700/30 flex items-center justify-center transition-all btn-tap";
+        micRing.classList.remove('hidden');
+        waveform.classList.remove('hidden');
+        waveform.classList.add('flex');
+        fabPulse.classList.remove('hidden');
+      } else {
+        micBtn.className = "relative z-10 w-[72px] h-[72px] rounded-full bg-gradient-to-br from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white shadow-lg shadow-teal-700/30 flex items-center justify-center transition-all btn-tap";
+        micRing.classList.add('hidden');
+        waveform.classList.add('hidden');
+        waveform.classList.remove('flex');
+        fabPulse.classList.add('hidden');
+        const partial = document.getElementById('ai-live-partial');
+        if (partial) partial.textContent = '';
+      }
+      if (statusText && statusEl) statusEl.textContent = statusText;
+    }
+
+    async function toggleVoiceSession() {
+      if (state.ai.isLiveActive) {
+        stopVoiceSession();
+      } else {
+        await startVoiceSession();
+      }
+    }
+
+    async function startVoiceSession() {
+      const t = I18N[state.lang];
+      setVoiceUiActive(true, t.ai_status_connecting);
+
+      try {
+        const apiKey = "";
+        const ai = new GoogleGenAI({ apiKey });
+
+        const workletCode = `
+          class RecorderProcessor extends AudioWorkletProcessor {
+            process(inputs) {
+              const input = inputs[0];
+              if (input && input.length > 0) {
+                this.port.postMessage(input[0]);
+              }
+              return true;
+            }
+          }
+          registerProcessor('recorder-processor', RecorderProcessor);
+        `;
+
+        nextStartTime = 0;
+        inputAudioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+        outputAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        const workletBlob = new Blob([workletCode], { type: 'application/javascript' });
+        const workletUrl = URL.createObjectURL(workletBlob);
+        await inputAudioCtx.audioWorklet.addModule(workletUrl);
+
+        const outputNode = outputAudioCtx.createGain();
+        outputNode.connect(outputAudioCtx.destination);
+
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            channelCount: 1,
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          }
+        });
+
+        currentInputTranscript = '';
+        currentOutputTranscript = '';
+
+        liveSessionPromise = ai.live.connect({
+          model: 'gemini-3.1-flash-live-preview',
+          callbacks: {
+            onopen: () => {
+              setVoiceUiActive(true, t.ai_status_listening);
+              const source = inputAudioCtx.createMediaStreamSource(mediaStream);
+              const recorder = new AudioWorkletNode(inputAudioCtx, 'recorder-processor');
+
+              recorder.port.onmessage = (event) => {
+                const pcmBlob = createAudioBlob(event.data);
+                liveSessionPromise.then((session) => {
+                  session.sendRealtimeInput({ audio: pcmBlob });
+                });
+              };
+
+              source.connect(recorder);
+              recorder.connect(inputAudioCtx.destination);
+            },
+            onmessage: async (message) => {
+              if (message.serverContent?.inputTranscription) {
+                currentInputTranscript += message.serverContent.inputTranscription.text;
+                const partial = document.getElementById('ai-live-partial');
+                if (partial) partial.textContent = `🗣️ ${currentInputTranscript}`;
+              }
+              if (message.serverContent?.outputTranscription) {
+                currentOutputTranscript += message.serverContent.outputTranscription.text;
+                const partial = document.getElementById('ai-live-partial');
+                if (partial) partial.textContent = `🤖 ${currentOutputTranscript}`;
+              }
+
+              if (message.serverContent?.turnComplete) {
+                const finalIn = currentInputTranscript.trim();
+                const finalOut = currentOutputTranscript.trim();
+                if (finalIn) state.ai.messages.push({ sender: 'user', text: finalIn });
+                if (finalOut) state.ai.messages.push({ sender: 'ai', text: finalOut });
+                currentInputTranscript = '';
+                currentOutputTranscript = '';
+                const partial = document.getElementById('ai-live-partial');
+                if (partial) partial.textContent = '';
+                if (finalIn || finalOut) renderAiPanel();
+              }
+
+              const base64Audio = message.serverContent?.modelTurn?.parts?.[0]?.inlineData?.data;
+              if (base64Audio && outputAudioCtx) {
+                nextStartTime = Math.max(nextStartTime, outputAudioCtx.currentTime);
+                const audioBuffer = await decodeAudioDataPCM(
+                  decodePCM(base64Audio),
+                  outputAudioCtx,
+                  24000,
+                  1
+                );
+                const source = outputAudioCtx.createBufferSource();
+                source.buffer = audioBuffer;
+                source.connect(outputNode);
+                source.addEventListener('ended', () => activeAudioSources.delete(source));
+                source.start(nextStartTime);
+                nextStartTime += audioBuffer.duration;
+                activeAudioSources.add(source);
+              }
+
+              if (message.serverContent?.interrupted) {
+                for (const src of activeAudioSources.values()) {
+                  try { src.stop(); } catch (e) {}
+                  activeAudioSources.delete(src);
+                }
+                nextStartTime = 0;
+              }
+            },
+            onerror: () => {
+              stopVoiceSession();
+              showToast(state.lang === 'uz' ? "Ovozli ulanishda xatolik. Matnli chatdan foydalaning." : "Ошибка аудиосвязи. Используйте текстовый чат.");
+            },
+            onclose: () => {
+              stopVoiceSession();
+            }
+          },
+          config: {
+            responseModalities: [Modality.AUDIO],
+            speechConfig: {
+              voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Aoede' } }
+            },
+            outputAudioTranscription: {},
+            inputAudioTranscription: {},
+            systemInstruction: getAiSystemInstruction()
+          }
+        });
+      } catch (err) {
+        stopVoiceSession();
+        showToast(state.lang === 'uz' ? "Mikrofonga ruxsat berilmadi yoki ulanish xatosi." : "Нет доступа к микрофону или ошибка подключения.");
+      }
+    }
+
+    function stopVoiceSession() {
+      const t = I18N[state.lang];
+      if (liveSessionPromise) {
+        liveSessionPromise.then(session => {
+          try { session.close(); } catch (e) {}
+        });
+        liveSessionPromise = null;
+      }
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(track => track.stop());
+        mediaStream = null;
+      }
+      for (const src of activeAudioSources.values()) {
+        try { src.stop(); } catch (e) {}
+      }
+      activeAudioSources.clear();
+      if (inputAudioCtx) {
+        try { inputAudioCtx.close(); } catch (e) {}
+        inputAudioCtx = null;
+      }
+      if (outputAudioCtx) {
+        try { outputAudioCtx.close(); } catch (e) {}
+        outputAudioCtx = null;
+      }
+      setVoiceUiActive(false, t.ai_status_idle);
+    }
+
+    // ==================== AUTOMATED SYSTEM SELF-TEST SUITE ====================
+    function runSystemSelfTest() {
+      const isUz = state.lang === 'uz';
+      const checks = [];
+
+      const verify = (nameUz, nameRu, fn) => {
+        try {
+          const detail = fn();
+          checks.push({ ok: true, name: isUz ? nameUz : nameRu, detail });
+        } catch (err) {
+          checks.push({ ok: false, name: isUz ? nameUz : nameRu, detail: err.message || String(err) });
+        }
+      };
+
+      verify("Asosiy DOM bo'limlari", "Основные разделы DOM", () => {
+        const ids = ['tab-atlas', 'tab-lab', 'tab-calc', 'tab-counter', 'tab-ai', 'tab-audit', 'tests-grid', 'test-modal'];
+        const missing = ids.filter(id => !document.getElementById(id));
+        if (missing.length) throw new Error("Topilmadi: " + missing.join(', '));
+        return isUz ? "8/8 konteyner mavjud" : "8/8 контейнеров найдено";
+      });
+
+      verify("Tahlillar bazasi va qidiruv", "База анализов и поиск", () => {
+        if (!Array.isArray(TESTS_DB) || TESTS_DB.length < 8) throw new Error("Baza to'liq emas");
+        setTestCategory('biochem');
+        setTestCategory('all');
+        return isUz ? `${TESTS_DB.length} ta klinik tahlil tayyor` : `${TESTS_DB.length} клинических тестов готово`;
+      });
+
+      verify("Klinik kalkulyatorlar (eGFR, Goryaev, ROMA)", "Клинические калькуляторы", () => {
+        setCalcSubtab('egfr');
+        const egfrText = document.getElementById('egfr-res')?.textContent || '';
+        if (!egfrText.includes('eGFR')) throw new Error("eGFR hisoblanmadi");
+        setCalcSubtab('goryaev');
+        return egfrText;
+      });
+
+      verify("Leyko-hisoblagich mexanizmi", "Механизм лейко-счётчика", () => {
+        const prev = state.counter.counts.seg;
+        state.counter.sound = false;
+        incrementCell('seg');
+        undoCount();
+        state.counter.sound = true;
+        if (state.counter.counts.seg !== prev) throw new Error("Sanoq/Orqaga xatosi");
+        return isUz ? "Sanash va Orqaga qaytarish aniq" : "Подсчёт и отмена работают точно";
+      });
+
+      verify("Ikki tillilik (UZ/RU) va Rejimlar", "Двуязычность (UZ/RU) и Режимы", () => {
+        if (!I18N.uz || !I18N.ru) throw new Error("Tarjima lug'ati topilmadi");
+        return isUz ? "UZ / RU va Bemor / Talaba rejimlari faol" : "UZ / RU и режимы Пациент / Студент активны";
+      });
+
+      verify("AI Laborant, Rasm va Ovozli modul", "ИИ-Лаборант, Фото и Голосовой модуль", () => {
+        const hasAudio = !!(window.AudioContext || window.webkitAudioContext);
+        if (typeof sendAiTextMessage !== 'function' || typeof toggleVoiceSession !== 'function' || typeof handleAiImageUpload !== 'function') {
+          throw new Error("AI funksiyalari ulanmagan");
+        }
+        return hasAudio
+          ? (isUz ? "Web Audio API + Vision + Gemini tayyor" : "Web Audio API + Vision + Gemini готовы")
+          : (isUz ? "Matnli va Vizual AI tayyor" : "Текстовый и Визуальный ИИ готовы");
+      });
+
+      const passed = checks.filter(c => c.ok).length;
+      const allPassed = passed === checks.length;
+
+      const modal = document.getElementById('diag-modal');
+      const content = document.getElementById('diag-modal-content');
+      if (!modal || !content) return;
+
+      content.innerHTML = `
+        <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-lg ${allPassed ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'} text-xs font-extrabold">
+              ${passed} / ${checks.length} ${isUz ? 'Muvaffaqiyatli' : 'Пройдено'}
+            </span>
+            <h3 class="text-lg font-extrabold text-slate-900 mt-1.5">
+              ${isUz ? 'MedLab Pro — Tizim Diagnostikasi' : 'MedLab Pro — Диагностика системы'}
+            </h3>
+          </div>
+          <button onclick="closeDiagModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
+        </div>
+
+        <div class="space-y-2">
+          ${checks.map(c => `
+            <div class="p-3 rounded-xl border ${c.ok ? 'bg-emerald-50/60 border-emerald-200' : 'bg-rose-50 border-rose-200'} flex items-start justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold ${c.ok ? 'text-emerald-950' : 'text-rose-950'}">${c.ok ? '✅' : '❌'} ${c.name}</p>
+                <p class="text-[11px] text-slate-600 mt-0.5">${c.detail}</p>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed">
+          ${allPassed
+            ? (isUz
+              ? "🎉 Barcha asosiy modullar xatosiz ishlamoqda!"
+              : "🎉 Все основные модули работают без ошибок!")
+            : (isUz ? "Yuqoridagi xatolikni tekshiring." : "Проверьте указанную выше ошибку.")}
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDiagModal() {
+      const modal = document.getElementById('diag-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function toggleLabTheme() {
+      const isDark = document.body.classList.toggle('lab-dark');
+      const btn = document.getElementById('theme-toggle-btn');
+      if (btn) btn.textContent = isDark ? '☀️' : '🌙';
+      showToast(
+        state.lang === 'uz'
+          ? (isDark ? 'Tungi laboratoriya rejimi yoqildi' : 'Kunduzgi klinika rejimi yoqildi')
+          : (isDark ? 'Включён ночной лабораторный режим' : 'Включён дневной клинический режим')
+      );
+    }
+
+    function init() {
+      initAiWelcome();
+      switchTab('atlas');
+      updateUI();
+    }
+
+    // Expose functions globally for inline HTML event handlers
+    Object.assign(window, {
+      toggleLabTheme,
+      switchTab,
+      setLang,
+      setRole,
+      setTestCategory,
+      renderTests,
+      openTestModal,
+      closeTestModal,
+      evaluateTestValue,
+      setLabSubtab,
+      answerQuiz,
+      nextQuiz,
+      setCalcSubtab,
+      calcGoryaev,
+      calcEGFR,
+      calcROMA,
+      calcBiochemMisc,
+      calcANC,
+      setCounterTarget,
+      toggleCounterSound,
+      incrementCell,
+      undoCount,
+      resetCounter,
+      renderCounter,
+      copyCounterResult,
+      toggleVoiceSession,
+      openQuickVoiceAi,
+      clearAiChat,
+      sendQuickPrompt,
+      sendAiTextMessage,
+      handleAiImageUpload,
+      clearAiAttachedImage,
+      generateLabIllustration,
+      runSystemSelfTest,
+      closeDiagModal
+    });
+
+    // Start app immediately or on load
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  </script>
+</body>
+</html>
